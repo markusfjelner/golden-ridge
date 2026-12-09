@@ -112,7 +112,7 @@ body.playing #boostBtn{display:flex}
 #hopBtn.on{transform:scale(.93);background:rgba(143,233,255,.35)}#hopBtn.ck.on{background:rgba(60,20,16,.45);transform:none}#hopBtn.air{opacity:.55}
 body.playing #hopBtn{display:flex}body:not(.land) #hopBtn{width:86px;height:86px;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 118px)}body:not(.land) #hopBtn b{font-size:15px}
 body.land #boostBtn{width:72px;height:72px;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 150px);font-size:11px}
-body.land #hopBtn{right:calc(env(safe-area-inset-right) + 100px);bottom:calc(env(safe-area-inset-bottom) + 30px)}
+body.land #hopBtn{right:calc(env(safe-area-inset-right) + 175px);bottom:calc(env(safe-area-inset-bottom) + 26px)}
 body.land.playing #landHud{display:block}
 body.land #zone,body.land #speed,body.land #progress,body.land #ctl{display:none!important}
 body.land #topbar{justify-content:center}
@@ -158,6 +158,7 @@ body:not(.playing) #puck{display:none}
 #puck.air.held .kn{animation:lift 1.1s ease-in-out infinite}@keyframes lift{0%{transform:translate(0,0);opacity:1}60%{transform:translate(0,-14px);opacity:.35}100%{transform:translate(0,0);opacity:1}}
 #puck.tgoL .tL,#puck.tgoR .tR,#puck.tgoU .tU{border-color:#ffd23f;animation:tflash .4s ease-out}@keyframes tflash{0%{opacity:1;filter:drop-shadow(0 0 6px #ffd23f)}100%{opacity:.75}}
 #puck .lbl{position:absolute;left:0;top:40px;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:12px;letter-spacing:.8px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);background:rgba(10,14,22,.35);padding:4px 10px;border-radius:999px;opacity:0;transition:opacity .3s}
+#puck.lost{opacity:.95}#puck.lost .kn{animation:pkLost .5s ease-in-out infinite alternate;box-shadow:inset 0 0 0 3px rgba(255,150,70,.95),0 0 14px rgba(255,150,70,.6)}@keyframes pkLost{to{transform:scale(1.35)}}
 #puck .lbl{display:none}body.intro #puck{display:none}body.playing #msg,body.playing .hud,body.playing #pfb{pointer-events:none}.zhint{display:none!important}
 body:not(.playing) #xm{display:none}
 #xm .bh,#xm .bv{display:none}
@@ -1692,7 +1693,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v81',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v82',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -1733,7 +1734,7 @@ function perfSummary(){const F=LOG.pf;if(!F.n)return null;
   const pct=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return r1(s[Math.min(s.length-1,Math.floor(s.length*p))]);};
   const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;let gpu='n/a';
   try{const gl=renderer.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');gpu=e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);}catch(e){}
-  return {device:{dpr:DPR,css:[innerWidth,innerHeight],landscape:innerWidth>innerHeight,gpu,cores:navigator.hardwareConcurrency||null,fps_cap:FPS_CAP||'none'},
+  return {device:{dpr:DPR,css:[innerWidth,innerHeight],standalone:!!(navigator.standalone||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches),landscape:innerWidth>innerHeight,gpu,cores:navigator.hardwareConcurrency||null,fps_cap:FPS_CAP||'none'},
     quality:{start:F.q0,end:ql,best:F.qmin,worst:F.qmax,canvas_px:[Math.round(innerWidth*pr),Math.round(innerHeight*pr)],paint_px:rtScene?[rtScene.width,rtScene.height]:null},
     fps_avg:r1(1000/avg(F.ft)),frame_ms:{p50:pct(F.ft,.5),p95:pct(F.ft,.95),p99:pct(F.ft,.99),max:r1(Math.max(...F.ft))},
     slow_frames_pct:r1(F.ft.filter(x=>x>20).length/F.n*100),frames_over_33ms_pct:r1(F.ft.filter(x=>x>33.4).length/F.n*100),hitches_over_50ms:F.ft.filter(x=>x>50).length,
@@ -1769,7 +1770,7 @@ function logFinish(final,prevBest,pb,dnf){if(!LOG)return;if(LOG.x.cur){const c=L
     avg_kmh:Math.round(LOG.vsum/Math.max(1,LOG.vn)),top_kmh:Math.round(P.vmax*3.6),crashes,tricks,carves,pump_gain_kmh:Math.round(P.pumpGain*3.6),
     secs:{braking:r1(LOG.tBrake),pushing:r1(LOG.tPush),stamina_empty:r1(LOG.tEmpty),sliding:r1(LOG.tSlide),offtrack:r1(LOG.tOff),air:r1(LOG.tAir)},max_brake_C:Math.round(LOG.maxHeat),
     discover_s:X.disc,
-    touch:{system_cancels:TD.cancel,refound:TD.adopt,steer_drops:TD.drop,blocked_by_button:TD.blocked,steer_suspended_s:r1(TD.lostS)},
+    touch:{system_cancels:TD.cancel,refound:TD.adopt,steer_drops:TD.drop,blocked_by_button:TD.blocked,steer_suspended_s:r1(TD.lostS),right_flicks_to_edge:LOG.x.edgeHits||0},
     input:{steer_avg:r2(I.abs/Math.max(1,I.n)),steer_reversals_per_min:r1(I.rev/mins),steer_full_lock_s:r1(I.sat),no_left_thumb_s:r1(I.none),two_thumbs_s:r1(I.two)},
     fatigue:{max:Math.round(X.fat.max),over70_s:r1(X.fat.over70),twitches:X.fat.tw,spent_s:r1(X.fat.cooked),presses:X.fat.presses,avg_hold_s:X.fat.presses?r2(X.fat.hold/X.fat.presses):0},
     pump:{let_gos_on_rollers:X.pump.att,timed_right:X.pump.armed,paid_off:X.pump.good,best_chain:X.pump.chain,roller_sections:X.pump.secs,sections_pumped:X.pump.secsPumped,gain_kmh:Math.round(P.pumpGain*3.6),crests:X.pump.crests||0,floated:X.pump.float||0},
@@ -1956,7 +1957,8 @@ function xmUpdate(){const pk=$('puck');const act=sp!==null&&state==='race';
   const pos=Math.round(cx)+','+Math.round(cy);if(pos!==PK.pos){PK.pos=pos;pk.style.transform=`translate(${cx}px,${cy}px)`;}
   const hint=PK.hint&&!(sp!==null&&state==='race');if(hint!==PK.h){PK.h=hint;pk.classList.toggle('hint',hint);}
   if(act!==PK.act){PK.act=act;pk.classList.toggle('act',act);}
-  {const air=state==='race'&&P.air&&P.airT>.08&&!P.smallHop,held=air&&sp!==null&&!(ptrs.get(sp)&&ptrs.get(sp).cancelled);if(air!==PK.air){PK.air=air;pk.classList.toggle('air',air);}if(held!==PK.held){PK.held=held;pk.classList.toggle('held',held);}}
+  {const air=state==='race'&&P.air&&P.airT>.08&&!P.smallHop,held=air&&sp!==null&&!(ptrs.get(sp)&&ptrs.get(sp).cancelled);if(air!==PK.air){PK.air=air;pk.classList.toggle('air',air);}if(held!==PK.held){PK.held=held;pk.classList.toggle('held',held);}
+   const lost=state==='race'&&((sp!==null&&ptrs.get(sp)&&ptrs.get(sp).cancelled)||(sp===null&&performance.now()-TD.lostT<2500));if(lost!==PK.lost){PK.lost=lost;pk.classList.toggle('lost',lost);}}
   {const lost=sp!==null&&ptrs.get(sp)&&ptrs.get(sp).cancelled;if(lost!==PK.lost){PK.lost=lost;pk.classList.toggle('lost',!!lost);}}
   const live=state==='race'&&!hint;if(state==='countdown'&&PK.hint&&!PK.h){PK.h=true;pk.classList.add('hint');}
   const br=live&&brake>.06,pd=false,sl=live&&!HG.air&&P.sliding;
@@ -1971,7 +1973,7 @@ function trickSwipe(a){if(!(P.air&&state==='race'&&!P.smallHop)||!a.air)return;i
   const k=ay_>ax_&&dy<0?'U':ax_>ay_?(dx<0?'L':'R'):'';tcmpLight(Math.max(ax_,ay_)>10?k:'',false);
   if(Math.max(ax_,ay_)<18)return;
   if(k==='U')flipTrick();else if(k)spinTrick(k==='L'?-1:1);if(k){a.fired=true;tcmpLight(k,true);}a.ox=a.lx;a.oy=a.ly;}
-function actDown(id,x,y){TD.rDown=performance.now();TD.rX0=x;TD.rY0=y;TD.rLast=[x,y];acts.set(id,{x,y,t:performance.now(),air:P.air,c0:clock});if(LOG&&state==='race'&&!P.air)LOG.x.fat.presses++;$('hopBtn').classList.add('on');
+function actDown(id,x,y){TD.rMaxX=x;TD.rDown=performance.now();TD.rX0=x;TD.rY0=y;TD.rLast=[x,y];acts.set(id,{x,y,t:performance.now(),air:P.air,c0:clock});if(LOG&&state==='race'&&!P.air)LOG.x.fat.presses++;$('hopBtn').classList.add('on');
   if(state==='race'&&!P.air&&!P.cooked){P.preloading=true;P.preload=0;}}
 function actUp(id,x,y){const a=acts.get(id);if(!a)return;if(LOG&&state==='race'&&!a.air)LOG.x.fat.hold+=clock-a.c0;acts.delete(id);if(!acts.size)$('hopBtn').classList.remove('on');
   const lx=a.lx??x,ly=a.ly??y,dx=lx-a.x,dy=ly-a.y,fast=true;
@@ -2001,7 +2003,7 @@ function inDown(id,x,y,adopt){if(sp!==null&&!ptrs.has(sp))sp=null;
 function inMove(id,x,y){const tt=TT.get(id);if(tt){tt.lx=x;tt.ly=y;
     if(!P.air||state!=='race'){ttToSteer(id);return;}
     const dx=x-tt.ox,dy=y-tt.oy,ax_=Math.abs(dx),ay_=Math.abs(dy);if(Math.max(ax_,ay_)>=18){if(!HG.can){if(LOG)LOG.x.tr.guard=(LOG.x.tr.guard||0)+1;ttToSteer(id);return;}const k=ay_>ax_?(dy<0?'U':''):(dx<0?'L':'R');if(k)ttFire(k);tt.ox=x;tt.oy=y;}return;}
-  const ac=acts.get(id);if(ac){ac.lx=x;ac.ly=y;TD.rLast=[x,y];if(TRK==='R')trickSwipe(ac);return;}const p=ptrs.get(id);if(!p)return;p.cancelled=false;
+  const ac=acts.get(id);if(ac){ac.lx=x;ac.ly=y;TD.rLast=[x,y];if(x>TD.rMaxX)TD.rMaxX=x;if(LOG&&state==='race'&&innerWidth-x<14&&!ac.edge){ac.edge=1;LOG.x.edgeHits=(LOG.x.edgeHits||0)+1;}if(TRK==='R')trickSwipe(ac);return;}const p=ptrs.get(id);if(!p)return;p.cancelled=false;
   if(Math.hypot(x-p.x,y-p.y)>9)p.moved=true;
   if(id!==sp)return;
   const r=range(),rv=vrange();let dx=x-ax,dy=y-ay;
