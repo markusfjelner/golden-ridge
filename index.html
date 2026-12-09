@@ -111,7 +111,8 @@ body.playing #boostBtn{display:flex}
 #hopBtn b{font-size:18px;letter-spacing:1px}#hopBtn small{font-size:9px;font-weight:800;opacity:.7;letter-spacing:.5px;margin-top:2px}
 #hopBtn.on{transform:scale(.93);background:rgba(143,233,255,.35)}#hopBtn.ck.on{background:rgba(60,20,16,.45);transform:none}#hopBtn.air{opacity:.55}
 body.playing #hopBtn{display:flex}body:not(.land) #hopBtn{width:86px;height:86px;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 118px)}body:not(.land) #hopBtn b{font-size:15px}
-body.land #boostBtn{width:72px;height:72px;right:calc(env(safe-area-inset-right) + 138px);bottom:calc(env(safe-area-inset-bottom) + 92px);font-size:11px}
+body.land #boostBtn{width:72px;height:72px;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 150px);font-size:11px}
+body.land #hopBtn{right:calc(env(safe-area-inset-right) + 100px);bottom:calc(env(safe-area-inset-bottom) + 30px)}
 body.land.playing #landHud{display:block}
 body.land #zone,body.land #speed,body.land #progress,body.land #ctl{display:none!important}
 body.land #topbar{justify-content:center}
@@ -278,7 +279,7 @@ body.trkR #puck .ta{display:none}body.trkR #puck.air.held .kn{animation:none}
     <div class="cb how">
       <div id="ctrlPick"><button data-t="R">RIGHT SWIPE<small>tricks on the push thumb</small></button><button data-t="L">LEFT SWIPE<small>lift · swipe · put down</small></button></div>
       <div id="ctrlHow"></div>
-      ✊ <b>Right thumb: hold PUSH</b> to pedal (tuck at speed). <b>Let go on a crest</b> to <b>pump</b>, at a lip to <b>pop</b>. The ring is your <b>legs</b>: push in bursts. The higher it has been since you were fully rested, the slower it drains; above 70% your arms start twitching, at 100% you're spent. <span id="trkHow"></span><br>
+      ✊ <b>Right thumb: hold PUSH</b> to pedal (below 40 km/h; above that you tuck). <b>Let go on a crest</b> to <b>pump</b>, at a lip to <b>pop</b>. The ring is your <b>legs</b>: push in bursts. The higher it has been since you were fully rested, the slower it drains; above 70% your arms start twitching, at 100% you're spent. <span id="trkHow"></span><br>
       ↪ <b>Carve</b> hard through bends to fill the ring around ⚡ <b>BOOST</b> · 👻 race your <b>ghost</b>
     </div>
     <div class="cc"><button id="startBtn" class="go" disabled>BUILDING MOUNTAIN…</button>
@@ -311,7 +312,7 @@ body.trkR #puck .ta{display:none}body.trkR #puck.air.held .kn{animation:none}
 </script>
 <script type="module">
 import * as THREE from 'three';
-const T_MOD=performance.now();const LOADP={mod:Math.round(T_MOD)};
+const T_MOD=performance.now();const LOADP={mod:Math.round(T_MOD)};let HID_MS=0,hidAt=document.hidden?T_MOD:null;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=performance.now();else if(hidAt!=null){HID_MS+=performance.now()-hidAt;hidAt=null;}});
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -365,16 +366,16 @@ const SEGS=[
  [45,0,.24,7.4,0,'start',0],[90,55,.22,7.2,1,'',0],[75,0,.22,6.8,0,'kicker',0],[150,-85,.16,7.4,1,'',0],
  [50,0,.20,6.8,0,'pump',0],[65,0,.18,6.6,0,'pump',0],[95,112,.15,7.0,1,'',0],[75,0,.22,6.6,0,'table',0],
  // Scree Field – an open fan: five braided lines, tongues of fresh scree across them, one monolith gate
- [130,-40,.18,4.9,0,'',1],[55,0,.22,7.6,0,'gate',1],[130,40,.17,4.9,0,'',1],[110,0,.22,4.7,0,'kicker',1],
- [110,-45,.18,4.9,0,'',1],[30,0,-.06,4.8,0,'',1],[50,0,.13,4.8,0,'',1],
+ [130,-40,.18,4.9,0,'',1],[55,0,.25,7.6,0,'gate',1],[130,40,.17,4.9,0,'',1],[110,0,.22,4.7,0,'kicker',1],
+ [110,-45,.18,4.9,0,'',1],[30,0,.03,4.8,0,'',1],[50,0,.15,4.8,0,'',1],
  // Dark Pine Forest – the technical section: tight high berms, breathers between
- [50,0,-.08,7.4,0,'',2],[55,80,.11,3.7,1,'',2],[40,0,.18,4.4,0,'',2],[60,-120,.11,3.7,1,'',2],[60,0,.20,3.4,0,'rollers',2],
+ [50,0,.02,7.4,0,'',2],[55,80,.11,3.7,1,'',2],[40,0,.24,4.4,0,'',2],[60,-120,.11,3.7,1,'',2],[60,0,.20,3.4,0,'rollers',2],
  [55,90,.12,3.8,1,'',2],
- [80,0,.21,3.6,0,'kicker',2],[90,-55,.13,4.6,1,'',2],
+ [80,0,.24,3.6,0,'kicker',2],[90,-55,.13,4.6,1,'',2],
  // Golden Birch Grove – jump line: three tables in a row, trick playground
- [60,70,.15,4.4,1,'',3],[270,0,.19,4.2,0,'jumpline',3],[100,-85,.15,4.6,1,'',3],[40,0,.18,4.0,0,'rollers',3],[60,60,.15,4.2,1,'',3],[80,0,.21,3.8,0,'kicker',3],
+ [60,70,.15,4.4,1,'',3],[270,0,.19,4.2,0,'jumpline',3],[100,-85,.15,4.6,1,'',3],[40,0,.18,4.0,0,'rollers',3],[60,60,.15,4.2,1,'',3],[80,0,.25,3.8,0,'kicker',3],
  // Creek Gorge – steep chute, long bridge, pump rollers along the creek
- [90,-45,.12,4.4,1,'',4],[50,0,.26,3.8,0,'',4],[50,0,.03,4.4,0,'bridge',4],[45,0,.16,3.8,0,'rollers',4],[60,50,.13,4.2,1,'',4],
+ [90,-45,.12,4.4,1,'',4],[50,0,.26,3.8,0,'',4],[50,0,.06,4.4,0,'bridge',4],[45,0,.16,3.8,0,'rollers',4],[60,50,.13,4.2,1,'',4],
  // Lake Meadow – wide, steep, flat-out into the finish
  [50,0,.20,6.5,0,'',5],[90,-45,.14,7.0,1,'',5],[85,0,.20,7.0,0,'kicker',5],[80,25,.14,7.5,1,'',5],[70,0,.26,7.5,0,'',5],
  [60,0,.15,7.5,0,'table',5],[220,0,.07,7.5,0,'finish',5],
@@ -417,8 +418,8 @@ function buildTrack(){
     if(feat==='kicker'){features.push({type:'kicker',s0:s+18,len:10,H:1.85});if(zone===1)SCR.pins.push({s:s+18,r:30,w:1.2},{s:s+48,r:32,w:1.6});}   // long smooth run-in: no crest right before the ramp
     if(feat==='table')features.push({type:'table',s0:s+6,up:9,flat:7,down:zone===5?22:12,H:1.7});   // the last table is hit at ~125 km/h: a long landing catches it
     if(feat==='jumpline')for(let q=0;q<3;q++)features.push({type:'table',s0:s+8+q*76,up:9,flat:8,down:12,H:1.6});
-    if(feat==='rollers')features.push({type:'rollers',s0:s+4,s1:s+len-4,A:.32,P:30});
-    if(feat==='pump')features.push({type:'rollers',s0:s+(features.some(f=>f.pump&&Math.abs(f.s1-s)<1)?0:4),s1:s+len,A:.42,P:38,pump:1});
+    if(feat==='rollers')features.push({type:'rollers',s0:s+4,s1:s+len-4,A:.42,P:30});
+    if(feat==='pump')features.push({type:'rollers',s0:s+(features.some(f=>f.pump&&Math.abs(f.s1-s)<1)?0:4),s1:s+len,A:.54,P:38,pump:1});
     if(feat==='bridge')BR={s0:s+3,s1:s+len-3};
     if(feat==='gate'){SCR.pins.push({s:s+29,r:30,w:3.6});hazards.push({s:s+28,d:-11.5,r:2.9,tall:1,ht:30,off:1},{s:s+31,d:12,r:2.4,tall:1,ht:21,off:1});}
     if(feat==='garden'){const e=rand()<.5?-1:1;hazards.push({s:s+15,d:0,r:1.35,tall:1,ht:7},{s:s+32,d:-3.7,r:1.15,tall:1,ht:5.5},{s:s+33,d:3.7,r:1.2,tall:1,ht:9},{s:s+47,d:e*1.7,r:.95,tall:1,ht:4.5});
@@ -488,7 +489,7 @@ function packedAt(s,d,W){if(s<ZSTART[1]+8||s>ZSTART[2]-6)return false;
   for(const side of [-1,1])for(const ln of [0,1])if(Math.abs(d-pathD(s,side,W,ln))<2.4)return true;
   const k0=Math.floor((s-ZSTART[1]-10)/9);for(let k=k0-2;k<=k0+1;k++){if(k<0)continue;const [cs,sd,off,r]=patchC(k),dd=d-sd*(W+off),ds=(s-cs)/1.8;if(ds*ds+dd*dd<r*r)return true;}
   return false;}
-const SURF={mu:1,crr:.03,rough:0,crashV:99,name:'',off:false};
+const SURF={mu:1.08,crr:.03,rough:0,crashV:99,name:'',off:false};
 function surfaceAt(s,d){
   const zi=ZI[Math.floor(clamp(s,0,N))],W=widthAt(s),ad=Math.abs(d);SURF.off=false;SURF.crashV=99;
   if(onBridge(s)&&ad<=W+.4){SURF.mu=.8;SURF.crr=.018;SURF.rough=.15;SURF.name='planks';return SURF;}
@@ -1691,7 +1692,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v80',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v81',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -2013,7 +2014,7 @@ function ttToSteer(id){const t=TT.get(id);if(!t)return;TT.delete(id);ptrs.set(id
 function inUp(id,x,y,tap){if(TT.has(id)){TT.delete(id);return;}if(acts.has(id)){actUp(id,x,y);return;}const p=ptrs.get(id);if(!p)return;ptrs.delete(id);
   if(!isLand()&&tap&&!p.moved&&performance.now()-p.t<(P.air?230:150))hop();
   if(id===sp){if(!tap&&state==='race'){TD.cancel++;p.cancelled=true;p.ct=performance.now();ptrs.set(id,p);TD.lostT=performance.now();
-      if(LOG)logEv('tcancel',acts.size?'R-down':'R-up',Math.round(performance.now()-TD.rDown),Math.round(TD.rLast[0]-TD.rX0),Math.round(TD.rLast[1]-TD.rY0),P.air?'air':P.airT<1&&clock-(P.landT||-9)<1?'just-landed':'ground',Math.round(x),Math.round(y));return;}   // the system cancelled the touch, not you: keep the steering exactly where it was until that finger reports again
+      if(LOG)logEv('tcancel',acts.size?'R-down':'R-up',Math.round(TD.rX0)+'/'+Math.round(innerWidth),Math.round(TD.rY0)+'/'+Math.round(innerHeight),Math.round(performance.now()-TD.rDown),Math.round(TD.rLast[0]-TD.rX0),Math.round(TD.rLast[1]-TD.rY0),P.air?'air':P.airT<1&&clock-(P.landT||-9)<1?'just-landed':'ground',Math.round(x),Math.round(y));return;}   // the system cancelled the touch, not you: keep the steering exactly where it was until that finger reports again
     sp=null;steerTarget=0;tBrake=0;tGas=0;STX=0;lastDX=0;if(state==='race')TD.drop++;
     for(const [k,q] of ptrs){sp=k;ax=q.x;ay=q.y;break;}}}   // hand steering over to a remaining finger
 const TE='ontouchstart' in window;
@@ -2080,14 +2081,14 @@ function physics(dt){
   P.brakeA=ab;
   // ---- friction circle: whatever grip braking uses is gone for cornering
   const aMax0=latLimit(mu,onB)*cosT*(1-.22*gas)*(1-.45*(P.light||0)),aMax=Math.sqrt(Math.max(0,aMax0*aMax0-ab*ab));
-  const aNom=latLimit(1.2,onB),cmdMax=Math.min(1.35,1.25*aNom/Math.max(v,7))*(1-.32*gas),st=racing?steer:0;   // pushing / tucking = weight forward, much less steering
+  const aNom=latLimit(1.2,onB),cmdMax=Math.min(lerp(.85,1.35,smoothstep(5,13,v)),1.25*aNom/Math.max(v,7))*(1+.14*smoothstep(18,30,v))*(1-.32*gas),st=racing?steer:0;   // pushing / tucking = weight forward, much less steering
   let aLat=0,slip=0;
   if(!P.air){
     // No assists. Horizontal sideways acceleration = what the tyres give (your steering, capped by grip)
     // + what a banked surface gives for free: its normal force leans toward the inside, a = g·sinβ·cosβ.
     const vv=Math.max(v,2.5),beta=Math.atan(onB),aBank=G0*Math.sin(beta)*Math.cos(beta);
     const wd=st*cmdMax+aBank/Math.max(v,9)*smoothstep(3,9,v);   /* a berm only carries you when you ride it with speed */
-    const wmax=aMax/vv;HG.cap=1-.42*gas;HG.grip=clamp(wmax/Math.max(1e-4,cmdMax/HG.cap),0,1.3);P.wr+=(clamp(wd,-wmax,wmax)-P.wr)*Math.min(1,dt*9);const w=P.wr;   // yaw rate follows with a lean-in lag
+    const wmax=aMax/vv;HG.cap=1-.42*gas;HG.grip=clamp(wmax/Math.max(1e-4,cmdMax/HG.cap),0,1.3);P.wr+=(clamp(wd,-wmax,wmax)-P.wr)*Math.min(1,dt*lerp(4.5,9,smoothstep(6,14,v)));const w=P.wr;   // yaw rate follows with a lean-in lag
     slip=v>4?Math.max(0,Math.abs(wd)/Math.max(wmax,1e-3)-1):0;P.sliding=slip>.05;
     P.slide+=(clamp(slip,0,1.5)*Math.sign(wd)-P.slide)*Math.min(1,dt*6);
     // loose / rough ground shoves the front wheel around: random sideways force, bigger when looser, rougher and faster
@@ -2101,19 +2102,20 @@ function physics(dt){
   const dev=sl-arrAt(Gm,P.s),undul=Math.abs(dev)>.035;
   P.dev=dev;P.ext=Math.max(0,(P.ext||0)-dt);if(!P.air)P.light=Math.max(0,(P.light||0)-dt*1.4);
   P.pumping=racing&&!P.air&&P.ext>0&&dev<-.008&&v>5;   // let go over the crest and drive down the backside
-  P.tuck=racing&&!P.air&&brake<.05&&gas>.25&&v>=3&&!P.pumping;
+  P.pushPed=racing&&!P.air&&brake<.05&&gas>.25&&v<11.1&&!P.pumping;
+  P.tuck=racing&&!P.air&&brake<.05&&gas>.25&&v>=9.5&&!P.pumping;
   const CdA=lerp(P.tuck?.3:.42,.6,P.air?0:brake),Fd=.5*rho*CdA*v*v;
   P.pumpA=0;
   if(!P.air){
     let F=-M*G0*GSC*sinT-S.crr*M*G0*cosT-Fd-M*S.rough*.03*v;          // gravity, rolling resistance, drag, vibration loss
     // pedalling: you push (▲) for a ~1300 W sprint; with no input the rider only soft-pedals at very low speed
     const auto=v<6&&gas<.05&&!(brake>.05&&v>4.5);
-    P.pedal=racing&&auto&&Math.abs(aLat)<6&&!P.pumping;   // only the gentle soft-pedal at walking pace so you never stall; PUSH itself is a tuck
-    if(P.pedal){const pw=2100*.3;F+=Math.min(620*(auto?.4:1),.96*pw/Math.max(v,1));}
+    P.pedal=racing&&(auto||P.pushPed)&&Math.abs(aLat)<6&&!P.pumping;   // only the gentle soft-pedal at walking pace so you never stall; PUSH itself is a tuck
+    if(P.pedal){if(P.pushPed){const fade=1-smoothstep(9.5,11.1,v);F+=Math.min(300,650*fade/Math.max(v,2));}else{const pw=2100*.3;F+=Math.min(620*.4,.96*pw/Math.max(v,1));}}
     F-=M*ab;
     const at=Math.abs(P.aTire||0),u=at/Math.max(aMax,.1);F-=M*at*.085*u*u+M*slip*3.2;   // tyre scrub in corners / sliding
     if(P.pumping){P.pumpA=-dev*G0*2.6*P.extPow*smoothstep(0,.1,P.ext);F+=M*P.pumpA;P.pumpGain+=P.pumpA*dt;
-      if(!P.pumpFx&&P.pumpA>.5){P.pumpFx=true;{const ch=clock-(P.pLast??-9)<2.6?Math.min((P.pChain||0)+1,5):1;P.pChain=ch;P.pLast=clock;const dvp=(.85+.45*P.extPow)*(1+.12*(ch-1));P.v+=dvp;pumpFb(dvp,ch);}fovPunch=Math.max(fovPunch,1);burstDust(2.4);burstDust(2.4);P.pumpGlow=1;ringPing();addRing(.15+.1*P.extPow);
+      if(!P.pumpFx&&P.pumpA>.5){P.pumpFx=true;{const ch=clock-(P.pLast??-9)<2.6?Math.min((P.pChain||0)+1,5):1;P.pChain=ch;P.pLast=clock;const dvp=(.85+.45*P.extPow)*(1+.12*(ch-1));P.v+=dvp;pumpFb(dvp,ch);}fovPunch=Math.max(fovPunch,1);burstDust(2.4);burstDust(2.4);P.pumpGlow=1;ringPing();addRing(.26+.12*P.extPow+.04*(P.pChain-1));
         {const t=sampleTrack(P.s),x=t.x+t.rx*P.d,z=t.z+t.rz*P.d;for(let i=0;i<18;i++){const a=Math.random()*6.283,r=1+Math.random()*2.2;spawn(x,P.y+.15,z,Math.cos(a)*r+t.fx*2,.6+Math.random()*1.6,Math.sin(a)*r+t.fz*2,.45+Math.random()*.3,.22+Math.random()*.12,1,.86,.42,1,.5);}}
         if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}}}
     if(P.preloading&&dev>.012&&v>5)F+=M*dev*G0*.4*P.preload;   // absorbing a face: the bump doesn't steal your speed
@@ -2124,7 +2126,7 @@ function physics(dt){
   if(racing){const work=gas>.2&&!P.air;P.fat=P.fat||0;
     // fatigue 0–100 (stored 0–1). Pushing / pumping: +4 per s. Resting: the rate depends on the PEAK reached since you were last fully rested:
     // peak ≤40 → 5/s, ≤50 → 4/s, ≤60 → 3/s, ≤80 → 2/s, above → 1/s. The peak resets when fatigue gets back to 0.
-    if(work)P.fat+=dt*.04;   // tucking/pumping effort
+    if(work)P.fat+=dt*(P.pushPed?.06:.04);   // pedalling 6/s, tucking 4/s
     else{const pk=(P.fatPk||0)*100,r=pk<=40?5:pk<=50?4:pk<=60?3:pk<=80?2:1;P.fat-=dt*r/100;}
     P.fat=clamp(P.fat,0,1);P.fatPk=Math.max(P.fatPk||0,P.fat);if(P.fat<=0)P.fatPk=0;
     // above 70 the arms are going: random twitches of the bars, like clipping a rock
@@ -2616,7 +2618,7 @@ setTimeout(async()=>{
    camera.layers.mask=sh2;for(const [o,v] of fc)o.frustumCulled=v;FAR.forEach((f,i)=>f.mesh.visible=vis[i]);renderFrame(0);}
   {const cs=$('cSegs');cs.innerHTML='';for(let z=0;z<NZ;z++){const a=ZSTART[z],b=z+1<NZ?ZSTART[z+1]:finishS,i=document.createElement('i');
     i.style.width=((Math.min(b,finishS)-a)/finishS*100)+'%';i.style.background=['#cfd8e3','#a39d92','#2f6b3a','#e0a63a','#4aa3a3','#8cc152'][z];cs.appendChild(i);}}state='menu';document.body.classList.remove('playing');
-  const b=$('startBtn');b.disabled=false;b.textContent='DROP IN';b.style.removeProperty('--lp');LOADP.gpu=Math.round(performance.now()-tg0);if(LOAD_S==null)LOAD_S=r1(performance.now()/1000);
+  const b=$('startBtn');b.disabled=false;b.textContent='DROP IN';b.style.removeProperty('--lp');LOADP.gpu=Math.round(performance.now()-tg0);if(LOAD_S==null){LOAD_S=r1((performance.now()-HID_MS)/1000);if(HID_MS>0)LOADP.hidden=Math.round(HID_MS);}
   if(best)$('bestMenu').textContent=`Best: ${fmt(best)} · your ghost is waiting 👻`;
   requestAnimationFrame(frame);
 },40);
