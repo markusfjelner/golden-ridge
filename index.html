@@ -192,6 +192,8 @@ h1{font-size:54px;margin:0;line-height:.95;letter-spacing:4px;font-weight:700;fo
 .tag{margin:10px 0 16px;font-weight:700;opacity:.85;letter-spacing:2px;font-size:12px;text-transform:uppercase}
 .how{background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:12px 16px;text-align:left;font-size:14px;line-height:1.5;margin-bottom:16px}
 .how b{color:#ffc04d}
+#startBtn:disabled{background:linear-gradient(90deg,rgba(255,192,77,.55) var(--lp,0%),rgba(255,255,255,.08) var(--lp,0%));transition:background .3s}
+body.trkR #puck .ta{display:none}body.trkR #puck.air.held .kn{animation:none}
 #ctrlPick{display:flex;gap:6px;margin:0 0 8px}#ctrlPick button{flex:1;pointer-events:auto;border:1px solid rgba(255,255,255,.25);background:rgba(10,14,22,.35);color:#fff;border-radius:12px;padding:6px 4px;font:inherit;font-weight:900;font-size:13px;letter-spacing:1px}
 #ctrlPick button small{display:block;font-weight:600;font-size:10px;letter-spacing:0;opacity:.75}#ctrlPick button.on{background:#ffc04d;color:#1b1408;border-color:#ffc04d}#ctrlHow{margin-bottom:6px}
 #coach{position:fixed;left:24%;top:50%;z-index:6;pointer-events:none;opacity:0;transition:opacity .4s;display:flex;flex-direction:column;align-items:center;gap:10px;transform:translate(-50%,-50%)}
@@ -274,9 +276,9 @@ h1{font-size:54px;margin:0;line-height:.95;letter-spacing:4px;font-weight:700;fo
     <div class="ca"><h1>GOLDEN<br>RIDGE</h1>
     <div class="tag">Downhill MTB · Bike park prototype</div></div>
     <div class="cb how">
-      <div id="ctrlPick"><button data-c="stick">THUMB<small>drag to steer</small></button><button data-c="tilt">TILT<small>tilt the phone</small></button></div>
+      <div id="ctrlPick"><button data-t="R">RIGHT SWIPE<small>tricks on the push thumb</small></button><button data-t="L">LEFT SWIPE<small>lift · swipe · put down</small></button></div>
       <div id="ctrlHow"></div>
-      ✊ <b>Right thumb: hold PUSH</b> to pedal (tuck at speed). <b>Let go on a crest</b> to <b>pump</b>, at a lip to <b>pop</b>. The ring is your <b>legs</b>: push in bursts. The higher it has been since you were fully rested, the slower it drains; above 70% your arms start twitching, at 100% you're spent. In the air, <b>lift your left thumb and swipe</b> ◀ ▶ to spin, ▲ to flip, then put it down to steer<br>
+      ✊ <b>Right thumb: hold PUSH</b> to pedal (tuck at speed). <b>Let go on a crest</b> to <b>pump</b>, at a lip to <b>pop</b>. The ring is your <b>legs</b>: push in bursts. The higher it has been since you were fully rested, the slower it drains; above 70% your arms start twitching, at 100% you're spent. <span id="trkHow"></span><br>
       ↪ <b>Carve</b> hard through bends to fill the ring around ⚡ <b>BOOST</b> · 👻 race your <b>ghost</b>
     </div>
     <div class="cc"><button id="startBtn" class="go" disabled>BUILDING MOUNTAIN…</button>
@@ -302,14 +304,16 @@ h1{font-size:54px;margin:0;line-height:.95;letter-spacing:4px;font-weight:700;fo
   </div>
 </div>
 
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
+const T_MOD=performance.now();const LOADP={mod:Math.round(T_MOD)};
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Lensflare, LensflareElement } from 'three/addons/objects/Lensflare.js';
 
 // ================= utilities =================
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -630,8 +634,8 @@ function cullFar(){const cp=camera.position,past=(state==='race'||state==='finis
     f.mesh.visible=near2&&ch.hi.count>0;continue;}
   if(f.g2){const w=dd>300?f.g2:f.g1;if(f.mesh.geometry!==w)f.mesh.geometry=w;}
   f.mesh.visible=(!f.far||dd<far)&&(!near||dd>=near);}}
-function buildWorld(){
-  buildTrack();
+async function buildWorld(st){
+  await st('RAISING THE MOUNTAIN…',.1);buildTrack();
   sunDir=V(-.74,.36,-.56).normalize();
   const sky=new Sky();sky.scale.setScalar(16000);const su=sky.material.uniforms;
   su.turbidity.value=5.5;su.rayleigh.value=1.7;su.mieCoefficient.value=.0055;su.mieDirectionalG.value=.86;su.sunPosition.value.copy(sunDir);scene.add(sky);
@@ -642,16 +646,10 @@ function buildWorld(){
   const sc=sun.shadow.camera;sc.left=-34;sc.right=34;sc.top=34;sc.bottom=-34;sc.near=1;sc.far=140;sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
   scene.add(sun,sun.target);
   hemi=new THREE.HemisphereLight('#c4d8ff','#6e5c3a',1.05);scene.add(hemi);
-  buildTerrain();buildTrackMesh();{const sn=new Set(scene.children);buildBridge();mergeNew(sn);}buildVegetation();buildProps();
+  await st('CARVING THE SLOPES…',.3);buildTerrain();buildTrackMesh();{const sn=new Set(scene.children);buildBridge();mergeNew(sn);}
+  await st('PLANTING THE FOREST…',.55);buildVegetation();buildProps();
   player=makeRider(false);ghost=makeRider(true);ghost.group.visible=false;
   buildParticles();buildSkyDressing();buildWonders();buildRollerShade();
-  {const glow=canvasTex(256,256,(g,w,h)=>{const gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'rgba(255,252,240,1)');gr.addColorStop(.08,'rgba(255,240,210,.85)');
-      gr.addColorStop(.3,'rgba(255,210,150,.18)');gr.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},false);
-   const ring=canvasTex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,.12)');gr.addColorStop(.72,'rgba(255,255,255,.18)');
-      gr.addColorStop(.86,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},false);
-   FLARE=new Lensflare();FLARE.addElement(new LensflareElement(glow,300,0,new THREE.Color('#ffe8c8')));
-   for(const [sz,d,cl] of [[34,.35,'#ffcf8a'],[52,.55,'#9fd8ff'],[22,.7,'#ffb070'],[76,.9,'#c8a0ff'],[30,1.05,'#ffe0a0']])FLARE.addElement(new LensflareElement(ring,sz,d,new THREE.Color(cl).multiplyScalar(.35)));
-   FLARE=null;}
   animRider(ghost,0,0,0,0,0,0);
 }
 
@@ -1653,14 +1651,14 @@ function blip(f,dur,type='sine',vol=.15,slide=1){if(!actx)return;try{const t=act
 
 // ================= state =================
 const P={};let state='loading',clock=0,count=0,lastCount=0,tricks=0,carves=0,crashes=0;
-let CTRL='stick';try{CTRL=localStorage.getItem('goldenRidge.ctrl')||'stick';}catch(e){}if(CTRL!=='tilt')CTRL='stick';
+let CTRL='stick',TRK='R';try{TRK=localStorage.getItem('goldenRidge.trk')||'R';}catch(e){}if(TRK!=='L')TRK='R';document.body.classList.toggle('trkR',TRK==='R');
 let lineT=0,lineX0=0,lineD0=0,tiltOK=false,tiltN=null,tiltRoll=0,tiltT0=0;
 let hudT=0,steer=0,steerTarget=0,brake=0,gas=0,tBrake=0,tGas=0,kBrake=0,kGas=0,keyL=false,keyR=false,shake=0,gt=0,offTrack=false,fovPunch=0;
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v78',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v79',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -1706,7 +1704,7 @@ function perfSummary(){const F=LOG.pf;if(!F.n)return null;
     fps_avg:r1(1000/avg(F.ft)),frame_ms:{p50:pct(F.ft,.5),p95:pct(F.ft,.95),p99:pct(F.ft,.99),max:r1(Math.max(...F.ft))},
     slow_frames_pct:r1(F.ft.filter(x=>x>20).length/F.n*100),frames_over_33ms_pct:r1(F.ft.filter(x=>x>33.4).length/F.n*100),hitches_over_50ms:F.ft.filter(x=>x>50).length,
     zone_frame_ms_p50_p95:F.zft.map((a,i)=>a.length?[ZONES[i].name,pct(a,.5),pct(a,.95)]:null).filter(Boolean),res_time_s:Object.fromEntries(Object.entries(F.res).map(([k,v])=>[k,r1(v)])),
-    load_s:LOAD_S,heap_mb:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,
+    load_s:LOAD_S,load_ph:LOADP,heap_mb:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,
     cpu_ms:{avg:r2(avg(F.cpu)),p95:pct(F.cpu,.95)},drawcalls_avg:Math.round(F.calls/F.n),tris_avg_k:Math.round(F.tris/F.n/1000),
     fps_per_10s:F.w.map((t,i)=>t&&F.wn[i]?r1(1000*F.wn[i]/t):null),cpu_ms_per_10s:(F.wc||[]).map((t,i)=>t&&F.wn[i]?r1(t/F.wn[i]):null),res_per_10s:F.wr||[],work_ms_per_10s:(F.gp||[]).map((t,i)=>t&&F.gpn[i]?r1(t/F.gpn[i]):null),work_ms_by_quality:Object.fromEntries(Object.entries(F.gq||{}).map(([q,[t,n]])=>[q,r1(t/n)])),ghost:!!ghostData};}
 function logFrame(dt){if(!LOG)return;const b=clamp(Math.floor(P.s/BIN),0,LOG.nb-1),v=P.v*3.6;
@@ -1733,7 +1731,7 @@ function logFinish(final,prevBest,pb,dnf){if(!LOG)return;if(LOG.x.cur){const c=L
     bins.push([b*BIN,r2(LOG.t[b]),Math.round(LOG.vs[b]/n),Math.round(LOG.vIn[b]),Math.round(LOG.vmin[b]<999?LOG.vmin[b]:0),Math.round(LOG.vmax[b]),
       r1(LOG.brk[b]),r1(LOG.push[b]),r1(LOG.slide[b]),r1(LOG.off[b]),r1(LOG.air[b]),r1(LOG.crash[b]),vsPB,LOG.ftn[b]?r1(LOG.fts[b]/LOG.ftn[b]):null,Math.round(LOG.ftx[b]),Math.round(LOG.fs[b]/Math.max(.01,LOG.t[b])),Math.round(LOG.fx[b])]);}
   const X=LOG.x,I=X.inp,mins=Math.max(.1,clock/60);
-  const run={build:BUILD,at:new Date().toISOString().slice(0,16),time:dnf?null:r2(final),dnf:dnf?Math.round(P.s):undefined,ctrl:CTRL,prevBest:prevBest===null?null:r2(prevBest),pb,
+  const run={build:BUILD,at:new Date().toISOString().slice(0,16),time:dnf?null:r2(final),dnf:dnf?Math.round(P.s):undefined,ctrl:CTRL,trk:TRK,prevBest:prevBest===null?null:r2(prevBest),pb,
     avg_kmh:Math.round(LOG.vsum/Math.max(1,LOG.vn)),top_kmh:Math.round(P.vmax*3.6),crashes,tricks,carves,pump_gain_kmh:Math.round(P.pumpGain*3.6),
     secs:{braking:r1(LOG.tBrake),pushing:r1(LOG.tPush),stamina_empty:r1(LOG.tEmpty),sliding:r1(LOG.tSlide),offtrack:r1(LOG.tOff),air:r1(LOG.tAir)},max_brake_C:Math.round(LOG.maxHeat),
     discover_s:X.disc,
@@ -1858,7 +1856,8 @@ addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;c
 function askTilt(){try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().catch(()=>{});}catch(e){}}
 const CTRL_TXT={stick:['✋ <b>Left thumb:</b> drag <b>sideways</b> to steer · <b>down</b> to brake','left thumb: ↔ steer · ↓ brake'],
   tilt:['📱 <b>Tilt the phone</b> like a steering wheel to lean · left thumb <b>down</b> to brake','tilt to lean · left thumb ↓ brake']};
-function setCtrlUI(){for(const b of document.querySelectorAll('#ctrlPick button'))b.classList.toggle('on',b.dataset.c===CTRL);$('ctrlHow').innerHTML=CTRL_TXT[CTRL][0];
+const TRK_TXT={R:'In the air, <b>swipe your right thumb</b> ◀ ▶ to spin, ▲ to flip',L:'In the air, <b>lift your left thumb and swipe</b> ◀ ▶ to spin, ▲ to flip, then put it down to steer'};
+function setCtrlUI(){for(const b of document.querySelectorAll('#ctrlPick button'))b.classList.toggle('on',b.dataset.t===TRK);$('ctrlHow').innerHTML=CTRL_TXT[CTRL][0];$('trkHow').innerHTML=TRK_TXT[TRK];document.body.classList.toggle('trkR',TRK==='R');
   $('tips').innerHTML='';$('tips').style.display='none';}
 function coachShow(){let n=0;try{n=+(localStorage.getItem('goldenRidge.coach.'+CTRL)||0);localStorage.setItem('goldenRidge.coach.'+CTRL,n+1);}catch(e){}
   const pk=$('puck');PK.hint=true;pk.classList.toggle('tilt',CTRL==='tilt');pk.classList.toggle('lb',n<3);$('pkL').textContent=CTRL==='tilt'?'tilt to steer · thumb ↓ brake ↑ pedal':'drag ↔ steer · ↓ brake · ↑ pedal';
@@ -1945,7 +1944,8 @@ function actUp(id,x,y){const a=acts.get(id);if(!a)return;if(LOG&&state==='race'&
   tcmpLight('',false);if(a.fired){P.preloading=false;return;}
   if(a.air||P.air){if(!a.air&&!P.preloading&&P.air)return;   // took off while holding: that was a POP, nothing more
     P.preloading=false;
-    return;   // the right thumb doesn't do tricks: those are a lifted left thumb's swipe
+    if(TRK==='R'&&a.air&&P.air){if(dy<-18&&Math.abs(dy)>Math.abs(dx))flipTrick();else if(Math.abs(dx)>18)spinTrick(Math.sign(dx));}   // a flick too quick for move events
+    return;
     }
   else{const pre=P.preload;P.preloading=false;letGo(pre);}}
 for(const ev of ['touchstart','touchmove','touchend'])touch.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault();},{passive:false});
@@ -1955,18 +1955,19 @@ const range=()=>Math.min(innerWidth,700)*.23,vrange=()=>clamp(Math.min(innerHeig
 // one thumb = analog stick anchored where you touch: x steers, down brakes, up pushes. A quick tap (any finger) hops/spins.
 let STX=0,lastDX=0;const TD={cancel:0,adopt:0,drop:0,blocked:0,lostT:0,lostS:0,rDown:0,rY0:0,rX0:0,rLast:[0,0]};
 const TT=new Map();
+function ttRoom(){return HG.tl-HG.rem>.55;}   // enough air left to start (and land) another trick?
 function ttFire(k){if(k==='U')flipTrick();else spinTrick(k==='L'?-1:1);const pk=$('puck');pk.classList.remove('tgo','tgoL','tgoR','tgoU');void pk.offsetWidth;pk.classList.add('tgo','tgo'+k);}
 function inDown(id,x,y,adopt){if(sp!==null&&!ptrs.has(sp))sp=null;
   const hr=$('hopBtn').getBoundingClientRect(),onBtn=!isLand()&&x>hr.left-24&&x<hr.right+24&&y>hr.top-24&&y<hr.bottom+24;
   if((isLand()&&x>innerWidth*.5)||onBtn||(!isLand()&&sp!==null)){actDown(id,x,y);return;}
-  if(!adopt&&state==='race'&&P.air&&!P.smallHop&&(sp===null||(ptrs.get(sp)&&ptrs.get(sp).cancelled))){if(sp!==null){ptrs.delete(sp);sp=null;}TT.set(id,{x,y,ox:x,oy:y,lx:x,ly:y});return;}   // lifted thumb, new touch in the air = trick swipe
+  if(TRK==='L'&&!adopt&&state==='race'&&P.air&&!P.smallHop&&ttRoom()&&(sp===null||(ptrs.get(sp)&&ptrs.get(sp).cancelled))){if(sp!==null){ptrs.delete(sp);sp=null;}TT.set(id,{x,y,ox:x,oy:y,lx:x,ly:y});return;}   // lifted thumb, new touch in the air = trick swipe
   ptrs.set(id,{x,y,t:performance.now(),moved:false});
   const rec=!adopt&&performance.now()-TD.lostT<3000;if(sp!==null&&ptrs.get(sp)&&ptrs.get(sp).cancelled){ptrs.delete(sp);sp=null;}   // a fresh touch replaces a finger the system cancelled
   if(sp===null){sp=id;ax=(adopt||rec)?x-lastDX:x;if(rec)TD.adopt++;ay=y;rvD=clamp((innerHeight-y-28)*.8,16,vrange());coachDone();}}
 function inMove(id,x,y){const tt=TT.get(id);if(tt){tt.lx=x;tt.ly=y;
     if(!P.air||state!=='race'){ttToSteer(id);return;}
-    const dx=x-tt.ox,dy=y-tt.oy,ax_=Math.abs(dx),ay_=Math.abs(dy);if(Math.max(ax_,ay_)>=18){const k=ay_>ax_?(dy<0?'U':''):(dx<0?'L':'R');if(k)ttFire(k);tt.ox=x;tt.oy=y;}return;}
-  const ac=acts.get(id);if(ac){ac.lx=x;ac.ly=y;TD.rLast=[x,y];return;}const p=ptrs.get(id);if(!p)return;p.cancelled=false;
+    const dx=x-tt.ox,dy=y-tt.oy,ax_=Math.abs(dx),ay_=Math.abs(dy);if(Math.max(ax_,ay_)>=18){if(!HG.can){if(LOG)LOG.x.tr.guard=(LOG.x.tr.guard||0)+1;ttToSteer(id);return;}const k=ay_>ax_?(dy<0?'U':''):(dx<0?'L':'R');if(k)ttFire(k);tt.ox=x;tt.oy=y;}return;}
+  const ac=acts.get(id);if(ac){ac.lx=x;ac.ly=y;TD.rLast=[x,y];if(TRK==='R')trickSwipe(ac);return;}const p=ptrs.get(id);if(!p)return;p.cancelled=false;
   if(Math.hypot(x-p.x,y-p.y)>9)p.moved=true;
   if(id!==sp)return;
   const r=range(),rv=vrange();let dx=x-ax,dy=y-ay;
@@ -2016,7 +2017,7 @@ addEventListener('keyup',e=>{if(e.key===' ')P.spHeld=false;});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k===' '&&P.preloading&&!P.air){const pre=P.preload;P.preloading=false;letGo(pre);}if(k==='arrowleft'||k==='a')keyL=false;if(k==='arrowright'||k==='d')keyR=false;if(k==='arrowdown'||k==='s')kBrake=0;if(k==='arrowup'||k==='w')kGas=0;});
 addEventListener('contextmenu',e=>e.preventDefault());
 $('startBtn').onclick=()=>{if(CTRL==='tilt')askTilt();tiltN=null;initAudio();actx&&actx.resume&&actx.resume();$('menu').classList.add('hidden');resetRace();};
-for(const b of document.querySelectorAll('#ctrlPick button'))b.onclick=e=>{e.stopPropagation();CTRL=b.dataset.c;try{localStorage.setItem('goldenRidge.ctrl',CTRL);}catch(_){}if(CTRL==='tilt')askTilt();setCtrlUI();};
+for(const b of document.querySelectorAll('#ctrlPick button'))b.onclick=e=>{e.stopPropagation();TRK=b.dataset.t;try{localStorage.setItem('goldenRidge.trk',TRK);}catch(_){}setCtrlUI();};
 setCtrlUI();
 $('againBtn').onclick=()=>{tiltN=null;$('results').classList.add('hidden');resetRace();};
 
@@ -2340,7 +2341,7 @@ function update(dt){
     if(ghostData){const g=$('cGhost');g.style.display='block';g.style.left=$('ghostTick').style.left;}else $('cGhost').style.display='none';
     $('lbBrakeF').style.height=(brake*100).toFixed(0)+'%';$('lbHeat').style.height=clamp((P.brakeT-30)/390*100,0,100).toFixed(0)+'%';
     $('lbPushF').style.height=(gas*100).toFixed(0)+'%';$('lbStam').style.height=(P.stam*100).toFixed(0)+'%';
-    const hb=$('hopBtn');hb.classList.toggle('air',P.air);$('hopLbl').textContent=P.cooked?'TIRED':'PUSH';$('hopSub').textContent=P.cooked?'catch your breath':'let go on crests';}
+    const hb=$('hopBtn');hb.classList.toggle('air',P.air);const trA=TRK==='R'&&P.air&&!P.smallHop&&state==='race';$('hopLbl').textContent=P.cooked?'TIRED':trA?'TRICK':'PUSH';$('hopSub').textContent=P.cooked?'catch your breath':trA?'swipe ◀ ▲ ▶':'let go on crests';}
   if((playing||state==='countdown')&&hudT<=0){hudT=1/15;
     $('heat').style.height=clamp((P.brakeT-30)/390*100,0,100).toFixed(0)+'%';$('stam').style.height=(P.stam*100).toFixed(0)+'%';
     $('speed').style.color=P.pumpA>.3?'#9dffb8':'';
@@ -2572,14 +2573,16 @@ let FPS_CAP=0,capT=0,slowT=0;   /* 0 = uncapped: runs at the display's refresh r
 function updLand(){document.body.classList.toggle('land',innerWidth>innerHeight&&innerWidth>560);}
 updLand();
 addEventListener('resize',()=>{updLand();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);sizePaint();sizeFx();fxDirty=true;});
-setTimeout(()=>{
-  buildWorld();makePaint();applyQ(ql);resetRace();PAINT.reveal=0;
+setTimeout(async()=>{
+  const sb=$('startBtn'),st=(t,p)=>{sb.textContent=t;sb.style.setProperty('--lp',(p*100)+'%');return new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));};
+  const tw0=performance.now();LOADP.start=Math.round(tw0);
+  await buildWorld(st);LOADP.world=Math.round(performance.now()-tw0);await st('MIXING THE PAINT…',.8);const tg0=performance.now();makePaint();applyQ(ql);resetRace();PAINT.reveal=0;
   {const fc=[],vis=FAR.map(f=>f.mesh.visible);for(const f of FAR)f.mesh.visible=true;scene.traverse(o=>{if(o.isMesh||o.isPoints){fc.push([o,o.frustumCulled]);o.frustumCulled=false;}});
-   const sh2=camera.layers.mask;camera.layers.enableAll();try{renderer.compile(scene,camera);const tiny=new THREE.WebGLRenderTarget(8,8);renderer.setRenderTarget(tiny);renderer.render(scene,camera);renderer.setRenderTarget(null);tiny.dispose();}catch(e){}
+   const sh2=camera.layers.mask;camera.layers.enableAll();try{if(renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera),new Promise(r=>setTimeout(r,6000))]);else renderer.compile(scene,camera);LOADP.compile=Math.round(performance.now()-tg0);const tiny=new THREE.WebGLRenderTarget(8,8);renderer.setRenderTarget(tiny);renderer.render(scene,camera);renderer.setRenderTarget(null);tiny.dispose();}catch(e){}
    camera.layers.mask=sh2;for(const [o,v] of fc)o.frustumCulled=v;FAR.forEach((f,i)=>f.mesh.visible=vis[i]);renderFrame(0);}
   {const cs=$('cSegs');cs.innerHTML='';for(let z=0;z<NZ;z++){const a=ZSTART[z],b=z+1<NZ?ZSTART[z+1]:finishS,i=document.createElement('i');
     i.style.width=((Math.min(b,finishS)-a)/finishS*100)+'%';i.style.background=['#cfd8e3','#a39d92','#2f6b3a','#e0a63a','#4aa3a3','#8cc152'][z];cs.appendChild(i);}}state='menu';document.body.classList.remove('playing');
-  const b=$('startBtn');b.disabled=false;b.textContent='DROP IN';if(LOAD_S==null)LOAD_S=r1(performance.now()/1000);
+  const b=$('startBtn');b.disabled=false;b.textContent='DROP IN';b.style.removeProperty('--lp');LOADP.gpu=Math.round(performance.now()-tg0);if(LOAD_S==null)LOAD_S=r1(performance.now()/1000);
   if(best)$('bestMenu').textContent=`Best: ${fmt(best)} · your ghost is waiting 👻`;
   requestAnimationFrame(frame);
 },40);
