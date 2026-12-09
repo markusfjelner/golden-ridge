@@ -1543,13 +1543,46 @@ function drapeMesh(pts,wFn,lift,mat,ro){const pos=[],uv=[],idx=[];let L=0;const 
     if(i>0)for(let j=0;j<nA-1;j++){const p0=(i-1)*nA+j,p1=i*nA+j;idx.push(p0,p1,p0+1,p0+1,p1,p1+1);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;m.frustumCulled=false;scene.add(m);return m;}
-function buildRollerShade(){const pp=[],pc=[],pi=[];let n=0;
+const CRESTS=[],CGL={m:null,c:null,a:0};
+// rollers read at a glance: warm "hold" face, a bright cream band where you let go (just before the crest), a cool shadow on the backside you pump down,
+// and pale stakes with gold caps marking every crest at the trail's edges
+function buildRollerShade(){const pp=[],pc=[],pi=[];let n=0;CRESTS.length=0;
+  const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
   for(const f of features){if(f.type!=='rollers')continue;let rows=0;
-    for(let s_=f.s0;s_<=f.s1+.01;s_+=.5){const W=widthAt(s_)+.2,x=Math.sin(2*Math.PI*(s_-f.s0)/f.P),c=x>0?[.93,.74,.5]:[.13,.07,.03],a=x>0?.26*Math.sqrt(x):.5*Math.sqrt(-x);
+    for(let c=f.s0+f.P/2;c<=f.s1-2;c+=f.P)CRESTS.push({s:c,f});
+    for(let s_=f.s0;s_<=f.s1+.01;s_+=.5){const W=widthAt(s_)+.2,ph=((s_-f.s0)/f.P)%1,fe=sm(f.s0,f.s0+4,s_)*sm(f.s1,f.s1-4,s_);
+      const rel=sm(.33,.42,ph)*sm(.58,.52,ph),back=sm(.55,.66,ph)*sm(1,.85,ph),hold=sm(.0,.12,ph)*sm(.36,.3,ph);
+      let c,a;if(rel>.02){c=[1,.93,.74];a=.62*rel;}else if(back>.02){c=[.1,.08,.12];a=.5*back;}else{c=[.95,.6,.18];a=.26*hold;}a*=fe;
       for(const [d,al] of [[-W-.6,0],[-W,1],[W,1],[W+.6,0]]){const [X,Z]=posAt(s_,d);pp.push(X,groundAt(s_,d)+.05,Z);pc.push(c[0],c[1],c[2],a*al);}rows++;}
     for(let r=0;r<rows-1;r++){const a=n+r*4,b=a+4;for(let k=0;k<3;k++)pi.push(a+k,b+k,a+k+1,a+k+1,b+k,b+k+1);}n+=rows*4;}
-  if(!n)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('color',new THREE.Float32BufferAttribute(pc,4));g.setIndex(pi);
-  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,fog:true,side:THREE.DoubleSide}));m.renderOrder=2;scene.add(m);}
+  CRESTS.sort((a,b)=>a.s-b.s);if(!n)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('color',new THREE.Float32BufferAttribute(pc,4));g.setIndex(pi);
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,fog:true,side:THREE.DoubleSide}));m.renderOrder=2;scene.add(m);
+  // crest stakes
+  {const post=new THREE.CylinderGeometry(.07,.09,1.3,6);post.translate(0,.65,0);const cap=new THREE.SphereGeometry(.18,8,6);cap.translate(0,1.36,0);
+   const nI=CRESTS.length*2,mp=new THREE.InstancedMesh(post,new THREE.MeshLambertMaterial({color:'#efe6d2'}),nI),mc=new THREE.InstancedMesh(cap,new THREE.MeshLambertMaterial({color:'#ffbf3a',emissive:'#7a4a00'}),nI),M4=new THREE.Matrix4();let k=0;
+   for(const cr of CRESTS)for(const sd of [-1,1]){const d=sd*(widthAt(cr.s)+.55),[X,Z]=posAt(cr.s,d);M4.makeTranslation(X,groundAt(cr.s,d)-.05,Z);mp.setMatrixAt(k,M4);mc.setMatrixAt(k,M4);k++;}
+   mp.castShadow=true;scene.add(mp,mc);}
+  // the next crest glows while you hold PUSH on the rollers: let go as you reach it
+  {const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(9*4*3),3));
+   const al=[];for(let r=0;r<9;r++){const v=Math.sin(Math.PI*r/8);for(const e of [0,1,1,0])al.push(v*e);}g2.setAttribute('alpha',new THREE.Float32BufferAttribute(al,1));
+   const ix=[];for(let r=0;r<8;r++){const a=r*4,b=a+4;for(let k=0;k<3;k++)ix.push(a+k,b+k,a+k+1,a+k+1,b+k,b+k+1);}g2.setIndex(ix);
+   const mt=new THREE.ShaderMaterial({uniforms:{op:{value:0},col:{value:new THREE.Color('#ffd27a')}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+     vertexShader:'attribute float alpha;varying float va;void main(){va=alpha;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+     fragmentShader:'uniform float op;uniform vec3 col;varying float va;void main(){gl_FragColor=vec4(col*va*op*1.7,1.);}'});
+   CGL.m=new THREE.Mesh(g2,mt);CGL.m.frustumCulled=false;CGL.m.renderOrder=3;CGL.m.visible=false;scene.add(CGL.m);}}
+function updCrestGlow(dt,gt){if(!CGL.m)return;let nx=null;
+  if(state==='race'&&!P.air)for(const c of CRESTS){const d=c.s-P.s;if(d>2&&d<Math.max(26,P.v*1.4)){nx=c;break;}if(d>=Math.max(26,P.v*1.4))break;}
+  const want=nx&&acts.size>0&&!P.cooked?1:0;CGL.a+=(want-CGL.a)*Math.min(1,dt*(want?6:3));
+  if(nx&&nx!==CGL.c){CGL.c=nx;const pa=CGL.m.geometry.attributes.position.array;let q=0;
+    for(let r=0;r<9;r++){const s_=nx.s-2.6+r*.45,W=widthAt(s_)+.3;for(const d of [-W-.5,-W,W,W+.5]){const [X,Z]=posAt(s_,d);pa[q++]=X;pa[q++]=groundAt(s_,d)+.08;pa[q++]=Z;}}
+    CGL.m.geometry.attributes.position.needsUpdate=true;}
+  CGL.m.visible=CGL.a>.01&&!!CGL.c;CGL.m.material.uniforms.op.value=CGL.a*(.75+.35*Math.sin(gt*9));}
+// over a crest without letting go, the bike goes light: a little skip (no steering in the air) and loose for a moment after
+function crestPass(c){if(LOG)LOG.x.pump.crests=(LOG.x.pump.crests||0)+1;
+  if(P.ext>0||P.pumping||Math.abs(P.d)>widthAt(P.s)+.5)return;const lo=smoothstep(8,24,P.v);if(lo<=0)return;
+  P.air=true;P.vy=P.v*sampleTrack(P.s).g+.45+1.25*lo;P.airT=0;P.fromRamp=false;P.smallHop=true;P.light=1;
+  if(LOG){LOG.x.pump.float=(LOG.x.pump.float||0)+1;if(LOG.x.pump.float<=20)logEv('float',Math.round(P.v*3.6),acts.size?'held':'coast');}
+  if(!P.floatSeen.has(c.f)){P.floatSeen.add(c.f);const el=$('pfb');el.innerHTML='LIGHT<small>let go on the crest</small>';el.className='';void el.offsetWidth;el.className='bad';}}
 function buildWonders(){
   const fallTex=canvasTex(64,256,(g,w,h)=>{g.clearRect(0,0,w,h);for(let k=0;k<140;k++){const x=Math.random()*w,y=Math.random()*h,l=20+Math.random()*90,a=.25+Math.random()*.6;
       const gr=g.createLinearGradient(0,y,0,y+l);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(250,253,255,${a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x,y,1+Math.random()*3,l);g.fillRect(x,y-h,1+Math.random()*3,l);}
@@ -1658,7 +1691,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v79',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v80',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -1738,7 +1771,7 @@ function logFinish(final,prevBest,pb,dnf){if(!LOG)return;if(LOG.x.cur){const c=L
     touch:{system_cancels:TD.cancel,refound:TD.adopt,steer_drops:TD.drop,blocked_by_button:TD.blocked,steer_suspended_s:r1(TD.lostS)},
     input:{steer_avg:r2(I.abs/Math.max(1,I.n)),steer_reversals_per_min:r1(I.rev/mins),steer_full_lock_s:r1(I.sat),no_left_thumb_s:r1(I.none),two_thumbs_s:r1(I.two)},
     fatigue:{max:Math.round(X.fat.max),over70_s:r1(X.fat.over70),twitches:X.fat.tw,spent_s:r1(X.fat.cooked),presses:X.fat.presses,avg_hold_s:X.fat.presses?r2(X.fat.hold/X.fat.presses):0},
-    pump:{let_gos_on_rollers:X.pump.att,timed_right:X.pump.armed,paid_off:X.pump.good,best_chain:X.pump.chain,roller_sections:X.pump.secs,sections_pumped:X.pump.secsPumped,gain_kmh:Math.round(P.pumpGain*3.6)},
+    pump:{let_gos_on_rollers:X.pump.att,timed_right:X.pump.armed,paid_off:X.pump.good,best_chain:X.pump.chain,roller_sections:X.pump.secs,sections_pumped:X.pump.secsPumped,gain_kmh:Math.round(P.pumpGain*3.6),crests:X.pump.crests||0,floated:X.pump.float||0},
     tricks:{swipes:X.tr.att,landed:X.tr.landed,types:X.tr.types},boost:{charges_earned:X.bo.earned,used:X.bo.used,unused_at_end:P.charges,carve_wasted_full:r2(X.bo.wasted)},
     offroad:{excursions:X.off.n,longest_s:r1(X.off.longest),natural_jumps:X.off.jumps},
     moments:{near_misses:X.mom.near,longest_air_s:X.mom.maxAir,top_kmh_at_m:X.mom.topAt,longest_clean_streak_s:r1(X.mom.flowMax)},
@@ -1773,7 +1806,7 @@ function resetRace(){
   clearTimeout(resTimer);if(LOG&&(state==='race'||state==='crash')&&P.s>40){logFinish(clock,best,false,true);}LOG=null;
   Object.assign(P,{fat:0,fatPk:0,cooked:false,spHeld:false,s:4,d:0,h:0,v:0,y:0,vy:0,slope:0,air:false,airT:0,spin:0,spinT:0,fromRamp:false,lean:0,roll:0,pitch:0,crashT:0,inv:0,crashSpin:1,cz:0,cx:0,lift:0,
     boostT:0,carveT:0,carveBad:false,carveE:0,charges:1,boostQ:false,flip:0,flipT:0,preload:0,preloading:false,settle:3,zone:0,vmax:0,slide:0,rough:0,wasOff:false,aLat:0,surf:'',sliding:false,brakeT:30,brakeA:0,susp:0,suspV:0,tuck:false,pedal:false,pumpGain:0,pumpA:0,lastVyG:0,stam:1,pumping:false,wr:0,ext:0,extPow:0,dev:0,smallHop:false,pumpFx:false,carveHf:0});
-  P.y=surfaceY(P.s,0);clock=0;tricks=carves=crashes=0;rec=[];recT=0;
+  P.y=surfaceY(P.s,0);P.light=0;P.floatSeen=new Set();clock=0;tricks=carves=crashes=0;rec=[];recT=0;
   if(typeof applyQ==='function'&&rtScene){FPS_CAP=0;capT=0;slowT=0;stableT=0;qLock=0;upLock=0;qCheck=null;if(ql!==0)applyQ(0);Object.assign(DR,{slow:0,good:0,lock:3,ban:0,up:0});setSS(DR.max);}
   state='countdown';count=5.6;lastCount=4;PAINT.reveal=0;document.body.classList.add('intro');
   {const t=$('title');$('titleSub').textContent=`Alpine Ridge · ${(finishS/1000).toFixed(1)} km to the lake`+(best?` · best ${fmt(best)}`:'');t.classList.remove('on');setTimeout(()=>t.classList.add('on'),350);}document.body.classList.add('playing');PAINT.reveal=Math.min(PAINT.reveal,.35);
@@ -2046,7 +2079,7 @@ function physics(dt){
     if(sinT>0)ab=Math.min(ab,Math.max(1,5.5-G0*GSC*sinT*2.2));}   // uphill: gentle
   P.brakeA=ab;
   // ---- friction circle: whatever grip braking uses is gone for cornering
-  const aMax0=latLimit(mu,onB)*cosT*(1-.22*gas),aMax=Math.sqrt(Math.max(0,aMax0*aMax0-ab*ab));
+  const aMax0=latLimit(mu,onB)*cosT*(1-.22*gas)*(1-.45*(P.light||0)),aMax=Math.sqrt(Math.max(0,aMax0*aMax0-ab*ab));
   const aNom=latLimit(1.2,onB),cmdMax=Math.min(1.35,1.25*aNom/Math.max(v,7))*(1-.32*gas),st=racing?steer:0;   // pushing / tucking = weight forward, much less steering
   let aLat=0,slip=0;
   if(!P.air){
@@ -2066,7 +2099,7 @@ function physics(dt){
   // ---- forces along the trail (N)
   const rho=1.225*Math.exp(-(P.y+800)/8500);                          // thinner air up high
   const dev=sl-arrAt(Gm,P.s),undul=Math.abs(dev)>.035;
-  P.dev=dev;P.ext=Math.max(0,(P.ext||0)-dt);
+  P.dev=dev;P.ext=Math.max(0,(P.ext||0)-dt);if(!P.air)P.light=Math.max(0,(P.light||0)-dt*1.4);
   P.pumping=racing&&!P.air&&P.ext>0&&dev<-.008&&v>5;   // let go over the crest and drive down the backside
   P.tuck=racing&&!P.air&&brake<.05&&gas>.25&&v>=3&&!P.pumping;
   const CdA=lerp(P.tuck?.3:.42,.6,P.air?0:brake),Fd=.5*rho*CdA*v*v;
@@ -2105,7 +2138,7 @@ function physics(dt){
   if(racing&&P.v>35&&!P.air)P.v-=(P.v-35)*.32*dt;   // over top speed: the wind takes it back over a few seconds
   if(state==='crash')P.v*=Math.exp(-dt*4);
   P.v=clamp(P.v,0,45);P.vmax=Math.max(P.vmax,P.v);
-  P.s+=P.v*Math.cos(P.h)*dt;P.d+=P.v*Math.sin(P.h)*dt;
+  {const s0_=P.s;P.s+=P.v*Math.cos(P.h)*dt;P.d+=P.v*Math.sin(P.h)*dt;if(racing&&!P.air)for(const c of CRESTS){if(c.s>P.s)break;if(c.s>s0_){crestPass(c);break;}}}
   if(P.s>L-3){P.s=L-3;P.v=0;}
   // ---- edges
   const ad=Math.abs(P.d),bridge=onBridge(P.s);
@@ -2320,6 +2353,7 @@ function update(dt){
     camera.lookAt(camLook);
   }
   fovPunch=Math.max(0,fovPunch-dt*8);
+  updCrestGlow(dt,gt);
   if(WGLOW.m){WGLOW.flash=Math.max(0,WGLOW.flash-dt*1.6);WGLOW.m.opacity=(state==='race'||state==='finished'?(P.charges||0)*.11*(.85+.15*Math.sin(gt*5))+(P.carveHf||0)*.5+(P.pumpGlow||0)*.5:0)+WGLOW.flash*.9;P.pumpGlow=Math.max(0,(P.pumpGlow||0)-dt*2.5);}
   // sun shafts read as light only when you look towards the sun; with the sun behind you they'd converge on a strange point ahead (worst in portrait)
   if(SHAFT_M){camera.getWorldDirection(_cf);SHAFT_M.opacity=.16*smoothstep(-.3,.3,_cf.dot(sunDir));}
