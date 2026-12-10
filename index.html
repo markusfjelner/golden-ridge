@@ -111,8 +111,16 @@ body.playing #boostBtn{display:flex}
 #hopBtn b{font-size:18px;letter-spacing:1px}#hopBtn small{font-size:9px;font-weight:800;opacity:.7;letter-spacing:.5px;margin-top:2px}
 #hopBtn.on{transform:scale(.93);background:rgba(143,233,255,.35)}#hopBtn.ck.on{background:rgba(60,20,16,.45);transform:none}#hopBtn.air{opacity:.55}
 body.playing #hopBtn{display:flex}body:not(.land) #hopBtn{width:86px;height:86px;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 118px)}body:not(.land) #hopBtn b{font-size:15px}
-body.land #boostBtn{width:72px;height:72px;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 150px);font-size:11px}
-body.land #hopBtn{right:calc(env(safe-area-inset-right) + 125px);bottom:calc(env(safe-area-inset-bottom) + 26px)}
+body.land #boostBtn{width:66px;height:66px;right:calc(env(safe-area-inset-right) + 26px);bottom:calc(env(safe-area-inset-bottom) + 118px);font-size:10px;gap:4px}
+body.land #hopBtn{width:94px;height:94px;right:calc(env(safe-area-inset-right) + 102px);bottom:calc(env(safe-area-inset-bottom) + 22px)}
+/* one visual language for the ride HUD: dark glass, thin warm rim, gold accents */
+body.land #hopBtn,body.land #boostBtn{border:1.5px solid rgba(255,228,180,.32);box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12)}
+body.land #hopBtn b{font-size:16px;letter-spacing:1.5px}body.land #hopBtn small{font-size:8.5px;letter-spacing:.6px}
+body.land #hopBtn .rb{stroke:rgba(255,228,180,.22)}body.land #boostBtn #pips i{width:7px;height:7px}
+body.land #speedo{width:96px;height:96px;right:calc(env(safe-area-inset-right) + 14px);top:calc(env(safe-area-inset-top) + 8px)}
+body.land #timer{font-size:24px}
+body.land #topbar .pill{background:rgba(14,10,6,.42);border:1px solid rgba(255,228,180,.26);border-radius:999px;padding:5px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+body.land #course{top:calc(env(safe-area-inset-top) + 14px)}body.land #cBar{height:6px;background:rgba(14,10,6,.45);box-shadow:0 0 0 1px rgba(255,228,180,.2)}
 body.land.playing #landHud{display:block}
 body.land #zone,body.land #speed,body.land #progress,body.land #ctl{display:none!important}
 body.land #topbar{justify-content:center}
@@ -1760,7 +1768,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v88',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v89',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -2317,7 +2325,8 @@ function buildResults(f,run,final){const n=Math.floor(f.length/STRIDE),W=600,H=1
   // splits per zone vs the best run
   const sp=(run&&run.splits)||[];let html='',t0=0,d0=0;RP.zt=[];
   for(let k=0;k<sp.length&&k<6;k++){const seg=sp[k][1]-t0,dd=sp[k][2]!=null?sp[k][2]-d0:null;t0=sp[k][1];if(sp[k][2]!=null)d0=sp[k][2];RP.zt.push(zst[k]||0);
-    html+=`<div><span>${ZSHORT[k]}</span><b>${seg.toFixed(1)}</b>${dd==null?'':`<span class="${dd<0?'g':'r'}">${fmtD(dd).replace(/(\.\d)\d$/,'$1')}</span>`}</div>`;}
+    const cum=sp[k][1],cd=sp[k][2],ct=cum>=60?`${Math.floor(cum/60)}:${(cum%60).toFixed(1).padStart(4,'0')}`:cum.toFixed(1);
+    html+=`<div><span>${ZSHORT[k]}</span><b>${ct}</b>${cd==null?'':`<span class="${cd<0?'g':'r'}">${fmtD(cd).replace(/(\.\d)\d$/,'$1')}</span>`}</div>`;}
   $('rSplits').innerHTML=html;RP.sp=[...$('rSplits').children];
   // highlights
   const m=(run&&run.moments)||{},pu=(run&&run.pump)||{};let bt=null,bv=0;for(const e of ev)if(e[0]==='boost'&&e[2]&&!/BOOST|Smooth/.test(e[2])&&e[3]>=bv){bv=e[3];bt=e[2].replace('!','');}
