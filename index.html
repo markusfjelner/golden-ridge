@@ -445,8 +445,8 @@ function buildTrack(){
     if(feat==='kicker'){features.push({type:'kicker',s0:s+18,len:10,H:1.85});if(zone===1)SCR.pins.push({s:s+18,r:30,w:1.2},{s:s+48,r:32,w:1.6});}   // long smooth run-in: no crest right before the ramp
     if(feat==='table')features.push({type:'table',s0:s+6,up:9,flat:7,down:zone===5?22:12,H:1.7});   // the last table is hit at ~125 km/h: a long landing catches it
     if(feat==='jumpline')for(let q=0;q<3;q++)features.push({type:'table',s0:s+8+q*76,up:9,flat:8,down:12,H:1.6});
-    if(feat==='rollers')features.push({type:'rollers',s0:s+4,s1:s+len-4,A:.42,P:30});
-    if(feat==='pump')features.push({type:'rollers',s0:s+(features.some(f=>f.pump&&Math.abs(f.s1-s)<1)?0:4),s1:s+len,A:.54,P:38,pump:1});
+    if(feat==='rollers')features.push({type:'rollers',s0:s+4,s1:s+len-4,A:.62,P:30});
+    if(feat==='pump')features.push({type:'rollers',s0:s+(features.some(f=>f.pump&&Math.abs(f.s1-s)<1)?0:4),s1:s+len,A:.78,P:38,pump:1});
     if(feat==='bridge')BR={s0:s+3,s1:s+len-3};
     if(feat==='gate'){SCR.pins.push({s:s+29,r:30,w:3.6});hazards.push({s:s+28,d:-11.5,r:2.9,tall:1,ht:30,off:1},{s:s+31,d:12,r:2.4,tall:1,ht:21,off:1});}
     if(feat==='garden'){const e=rand()<.5?-1:1;hazards.push({s:s+15,d:0,r:1.35,tall:1,ht:7},{s:s+32,d:-3.7,r:1.15,tall:1,ht:5.5},{s:s+33,d:3.7,r:1.2,tall:1,ht:9},{s:s+47,d:e*1.7,r:.95,tall:1,ht:4.5});
@@ -1578,17 +1578,35 @@ function buildRollerShade(){const pp=[],pc=[],pi=[];let n=0;CRESTS.length=0;
   const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
   for(const f of features){if(f.type!=='rollers')continue;let rows=0;
     for(let c=f.s0+f.P/2;c<=f.s1-2;c+=f.P)CRESTS.push({s:c,f});
-    for(let s_=f.s0;s_<=f.s1+.01;s_+=.5){const W=widthAt(s_)+.2,ph=((s_-f.s0)/f.P)%1,fe=sm(f.s0,f.s0+4,s_)*sm(f.s1,f.s1-4,s_);
-      const rel=sm(.33,.42,ph)*sm(.58,.52,ph),back=sm(.55,.66,ph)*sm(1,.85,ph),hold=sm(.0,.12,ph)*sm(.36,.3,ph);
-      let c,a;if(rel>.02){c=[1,.93,.74];a=.62*rel;}else if(back>.02){c=[.1,.08,.12];a=.5*back;}else{c=[.95,.6,.18];a=.26*hold;}a*=fe;
-      for(const [d,al] of [[-W-.6,0],[-W,1],[W,1],[W+.6,0]]){const [X,Z]=posAt(s_,d);pp.push(X,groundAt(s_,d)+.05,Z);pc.push(c[0],c[1],c[2],a*al);}rows++;}
-    for(let r=0;r<rows-1;r++){const a=n+r*4,b=a+4;for(let k=0;k<3;k++)pi.push(a+k,b+k,a+k+1,a+k+1,b+k,b+k+1);}n+=rows*4;}
+    for(let s_=f.s0;s_<=f.s1+.01;s_+=.4){const W=widthAt(s_)+.15,ph=((s_-f.s0)/f.P)%1,fe=sm(f.s0,f.s0+3,s_)*sm(f.s1,f.s1-3,s_),t=sampleTrack(s_);
+      // light the roller the way the sun really hits it: faces turned toward the sun glow warm, faces turned away fall into soft brown shade
+      const dh=f.A*Math.PI/f.P*Math.sin(2*Math.PI*ph),mb=(trackY(s_+.5)-trackY(s_-.5)),m=mb+dh;
+      const lit=(mm)=>{const nx=-mm*t.fx,nz=-mm*t.fz,l=Math.hypot(nx,1,nz);return (nx*sunDir.x+sunDir.y+nz*sunDir.z)/l;};
+      const k=clamp((lit(m)-lit(mb))/.03,-1,1);
+      // trough = packed, darker dirt; crest = a thin sun-bleached lip where you let go
+      const tr=Math.pow(Math.cos(Math.PI*ph),8),lip=Math.exp(-Math.pow((ph-.46)/.035,2));
+      let r=0,g=0,b=0,a=0;const add=(c,w)=>{r+=c[0]*w;g+=c[1]*w;b+=c[2]*w;a+=w;};
+      if(k>0)add([1,.78,.46],.42*k);else add([.16,.08,.03],.62*-k);
+      add([.2,.11,.04],.24*tr);add([.93,.7,.42],.3*lip);
+      if(a>0){r/=a;g/=a;b/=a;}a=Math.min(.72,a)*fe;
+      for(const [d,al] of [[-W-.9,0],[-W+.3,1],[0,1],[W-.3,1],[W+.9,0]]){const [X,Z]=posAt(s_,d);pp.push(X,groundAt(s_,d)+.05,Z);pc.push(r,g,b,a*al);}rows++;}
+    for(let r=0;r<rows-1;r++){const a=n+r*5,b=a+5;for(let k=0;k<4;k++)pi.push(a+k,b+k,a+k+1,a+k+1,b+k,b+k+1);}n+=rows*5;}
+  {const P_=[],C_=[],I_=[];let v=0;const rh=(f,s_)=>{const q=Math.sin(Math.PI*(s_-f.s0)/f.P);return f.A*q*q;};
+   for(const f of features){if(f.type!=='rollers')continue;
+     for(const sd of [-1,1]){let rows=0;
+       for(let s_=f.s0;s_<=f.s1+.01;s_+=.5){const W=widthAt(s_),e=clamp((s_-f.s0)/3,0,1)*clamp((f.s1-s_)/3,0,1),h=rh(f,s_),g0=groundAt(s_,sd*W);
+         const pts=[[W-.1,g0+.02],[W+.45,g0+(.12+.95*h)*e],[W+.95,g0+(.1+.75*h)*e],[W+1.9,groundAt(s_,sd*(W+1.9))-.12]];
+         for(const [d,y] of pts){const [X,Z]=posAt(s_,sd*d);P_.push(X,y,Z);}
+         const tone=.9+.1*Math.sin(s_*1.7);C_.push(.42*tone,.29*tone,.17*tone, .56,.4,.24, .5,.36,.21, .36,.32,.18);rows++;}
+       for(let r=0;r<rows-1;r++){const a=v+r*4,b=a+4;for(let k=0;k<3;k++){if(sd>0)I_.push(a+k,b+k,a+k+1,a+k+1,b+k,b+k+1);else I_.push(a+k,a+k+1,b+k,a+k+1,b+k+1,b+k);}}v+=rows*4;}}
+   if(v){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));g.setIndex(I_);g.computeVertexNormals();
+     const sh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));sh.castShadow=true;sh.receiveShadow=true;scene.add(sh);}}
   CRESTS.sort((a,b)=>a.s-b.s);if(!n)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('color',new THREE.Float32BufferAttribute(pc,4));g.setIndex(pi);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,fog:true,side:THREE.DoubleSide}));m.renderOrder=2;scene.add(m);
   // crest stakes
   {const post=new THREE.CylinderGeometry(.07,.09,1.3,6);post.translate(0,.65,0);const cap=new THREE.SphereGeometry(.18,8,6);cap.translate(0,1.36,0);
-   const nI=CRESTS.length*2,mp=new THREE.InstancedMesh(post,new THREE.MeshLambertMaterial({color:'#efe6d2'}),nI),mc=new THREE.InstancedMesh(cap,new THREE.MeshLambertMaterial({color:'#ffbf3a',emissive:'#7a4a00'}),nI),M4=new THREE.Matrix4();let k=0;
-   for(const cr of CRESTS)for(const sd of [-1,1]){const d=sd*(widthAt(cr.s)+.55),[X,Z]=posAt(cr.s,d);M4.makeTranslation(X,groundAt(cr.s,d)-.05,Z);mp.setMatrixAt(k,M4);mc.setMatrixAt(k,M4);k++;}
+   const nI=CRESTS.length*2,mp=new THREE.InstancedMesh(post,new THREE.MeshLambertMaterial({color:'#8a6238'}),nI),mc=new THREE.InstancedMesh(cap,new THREE.MeshLambertMaterial({color:'#ffbf3a',emissive:'#7a4a00'}),nI),M4=new THREE.Matrix4();let k=0;
+   for(const cr of CRESTS)for(const sd of [-1,1]){const d=sd*(widthAt(cr.s)+2.15),[X,Z]=posAt(cr.s,d);M4.makeTranslation(X,groundAt(cr.s,d)-.05,Z);mp.setMatrixAt(k,M4);mc.setMatrixAt(k,M4);k++;}
    mp.castShadow=true;scene.add(mp,mc);}
   // the next crest glows while you hold PUSH on the rollers: let go as you reach it
   {const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(9*4*3),3));
@@ -1719,7 +1737,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v83',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v84',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
