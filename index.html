@@ -400,11 +400,11 @@ const SEGS=[
  [55,90,.12,4.3,1,'',2],
  [80,0,.24,3.6,0,'kicker',2],[90,-55,.13,4.6,1,'',2],
  // Golden Birch Grove – jump line: three tables in a row, trick playground
- [60,70,.15,4.4,1,'',3],[270,0,.19,4.2,0,'jumpline',3],[100,-85,.15,4.6,1,'',3],[40,0,.18,4.0,0,'rollers',3],[60,60,.15,4.2,1,'',3],[80,0,.25,3.8,0,'kicker',3],
+ [60,70,.15,4.4,1,'',3],[270,0,.19,4.2,0,'jumpline',3],[100,-85,.15,5.2,1.7,'',3],[40,0,.18,4.0,0,'rollers',3],[60,60,.15,4.2,1,'',3],[80,0,.25,3.8,0,'stepdown',3],
  // Creek Gorge – steep chute, long bridge, pump rollers along the creek
- [90,-45,.12,4.4,1,'',4],[50,0,.26,3.8,0,'',4],[50,0,.06,4.4,0,'bridge',4],[45,0,.16,3.8,0,'rollers',4],[60,50,.13,4.2,1,'',4],
+ [90,-45,.12,4.6,1,'hip',4],[50,0,.26,3.8,0,'',4],[50,0,.06,4.4,0,'bridge',4],[45,0,.16,3.8,0,'rollers',4],[60,50,.13,4.2,1,'',4],
  // Lake Meadow – wide, steep, flat-out into the finish
- [50,0,.20,6.5,0,'',5],[90,-45,.14,7.0,1,'',5],[85,0,.20,7.0,0,'kicker',5],[80,25,.14,7.5,1,'',5],[70,0,.26,7.5,0,'',5],
+ [50,0,.20,6.5,0,'',5],[90,-45,.14,7.0,1,'',5],[85,0,.20,7.0,0,'kicker',5],[80,25,.14,7.5,1,'',5],[35,16,.26,7.5,1,'',5],[35,-16,.26,7.5,1,'',5],
  [60,0,.15,7.5,0,'table',5],[220,0,.07,7.5,0,'finish',5],
 ];
 const START_Y=560,GRAV=12;
@@ -443,13 +443,14 @@ function buildTrack(){
     if(!seen.has(zone)){seen.add(zone);ZSTART[zone]=s;}
     const tr=turn*Math.PI/180;
     const und=[.03,.035,.07,.05,.04,.025][zone]*(turn===0?1:.5);
-    for(let j=0;j<len;j++){const t=(j+.5)/len,i=s+j;kR[i]=tr*(Math.PI/2)/len*Math.sin(Math.PI*t);gR[i]=grade+und*(Math.sin(i*2*Math.PI/41)*.6+Math.sin(i*2*Math.PI/27+1.3)*.4);wR[i]=w;bR[i]=berm?clamp(kR[i]*25,-.9,.9):0;ZI[i]=zone;}
+    for(let j=0;j<len;j++){const t=(j+.5)/len,i=s+j;kR[i]=tr*(Math.PI/2)/len*Math.sin(Math.PI*t);gR[i]=grade+und*(Math.sin(i*2*Math.PI/41)*.6+Math.sin(i*2*Math.PI/27+1.3)*.4);wR[i]=w;bR[i]=berm?clamp(kR[i]*25*berm,-1,1):0;ZI[i]=zone;}
     if(feat===''||feat==='rollers'){const pat=(a,b,side,type)=>patches.push({s0:a,s1:b,dmin:side>0?-.15:-w-.3,dmax:side>0?w+.3:.15,type});
       // a beginner trail: a little texture on a few straights, nothing loose inside berms
       if(zone===2&&feat==='rollers')pat(s+len*.25,s+len*.25+12,rand()<.5?-1:1,'roots');
       if(zone===3&&!turn&&feat===''&&rand()<.5)pat(s+len*.3,s+len*.3+12,rand()<.5?-1:1,'leaves');
       if(zone===0&&feat==='rollers')pat(s+len*.3,s+len*.3+12,rand()<.5?-1:1,'rocks');}
-    if(feat==='kicker'){features.push({type:'kicker',s0:s+18,len:10,H:1.85});if(zone===1)SCR.pins.push({s:s+18,r:30,w:1.2},{s:s+48,r:32,w:1.6});}   // long smooth run-in: no crest right before the ramp
+    if(feat==='hip')features.push({type:'kicker',s0:s+3,len:10,H:1.7,hip:1});   // take off straight, land in the turn
+    if(feat==='kicker'||feat==='stepdown'){features.push({type:'kicker',s0:s+18,len:10,H:1.85,step:feat==='stepdown'});if(zone===1)SCR.pins.push({s:s+18,r:30,w:1.2},{s:s+48,r:32,w:1.6});}   // long smooth run-in: no crest right before the ramp
     if(feat==='table')features.push({type:'table',s0:s+6,up:9,flat:7,down:zone===5?22:12,H:1.7});   // the last table is hit at ~125 km/h: a long landing catches it
     if(feat==='jumpline')for(let q=0;q<3;q++)features.push({type:'table',s0:s+8+q*76,up:9,flat:8,down:12,H:1.6});
     if(feat==='rollers')features.push({type:'rollers',s0:s+4,s1:s+len-4,A:.62,P:30});
@@ -465,6 +466,8 @@ function buildTrack(){
   }
   for(const f of features){if(f.type!=='kicker'&&f.type!=='table')continue;const to=Math.round(f.type==='kicker'?f.s0+f.len:f.s0+f.up+f.flat);if(ZI[to]===1)continue;const add=ZI[to]===0?3.2:ZI[to]===5?2.2:1.8;
     for(let i=to;i<Math.min(N,to+70);i++){const u=i-to;wR[i]+=add*Math.min(1,u/6)*Math.min(1,(70-u)/18);}}
+  // step-down: the landing sits ~3 m below the lip (steep and friendly), the height is won back gently further on
+  for(const f of features){if(!f.step)continue;const to=Math.round(f.s0+f.len);for(let i=to+3;i<Math.min(N,to+21);i++)gR[i]+=.17;for(let i=to+21;i<Math.min(N,to+121);i++)gR[i]-=.17*18/100;}
   kR[N]=kR[N-1];gR[N]=gR[N-1];wR[N]=wR[N-1];ZI[N]=ZI[N-1];
   K=kR;G=smoothArr(gR,10);Wd=smoothArr(wR,15);Bk=smoothArr(bR,4);
   PX=new Float32Array(N+1);PY=new Float32Array(N+1);PZ=new Float32Array(N+1);FX=new Float32Array(N+1);FZ=new Float32Array(N+1);RX=new Float32Array(N+1);RZ=new Float32Array(N+1);
@@ -1757,7 +1760,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v87',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v88',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
