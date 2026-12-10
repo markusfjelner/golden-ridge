@@ -1794,7 +1794,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v91',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v92',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -1898,7 +1898,9 @@ $('logBtn').onclick=async()=>{const txt=logText(),b=$('logBtn'),label=b.textCont
   try{await navigator.clipboard.writeText(txt);b.textContent='copied ✓ – paste it to Claude';setTimeout(()=>b.textContent=label,2500);}
   catch(e){const box=$('logBox');box.style.display='block';box.value=txt;box.focus();box.select();b.textContent='select all & copy below';}};
 let best=null,ghostData=null,rec=[],recT=0,resTimer=0;
-try{const g=JSON.parse(localStorage.getItem(KEY+'.ghost')||'null');if(g&&g.v===2&&Array.isArray(g.f)){ghostData=g;best=g.time;}}catch(e){}
+const GKEY=KEY+'.ghost.t91';   // new track layout (v91): best time and ghost start over
+try{localStorage.removeItem(KEY+'.ghost');}catch(e){}
+try{const g=JSON.parse(localStorage.getItem(GKEY)||'null');if(g&&g.v===2&&Array.isArray(g.f)){ghostData=g;best=g.time;}}catch(e){}
 const HZ=15,STRIDE=9;
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return `${m}:${s<10?'0':''}${s.toFixed(2)}`;};
 const fmtD=d=>(d<0?'−':'+')+Math.abs(d).toFixed(2);
@@ -2316,7 +2318,7 @@ function finish(){
   const prev=best;let pb=false;
   if(LOG)LOG.splits.push(['Finish',r2(final),ghostData?r2(final-ghostData.time):null]);logFinish(final,prev,prev===null||final<prev);
   if(best===null||final<best){best=final;pb=true;
-    try{localStorage.setItem(KEY+'.ghost',JSON.stringify({v:2,time:final,f:rec}));}catch(e){}
+    try{localStorage.setItem(GKEY,JSON.stringify({v:2,time:final,f:rec}));}catch(e){}
     ghostData={v:2,time:final,f:rec.slice()};}
   pop(`FINISH<small>${fmt(final)}</small>`);blip(523,.2,'square',.08);setTimeout(()=>blip(659,.2,'square',.08),150);setTimeout(()=>blip(784,.4,'square',.08),300);
   const runRec=rec.slice(),run=LOG&&LOG.lastRun;
