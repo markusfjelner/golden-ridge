@@ -396,7 +396,7 @@ const SEGS=[
  [130,-40,.18,4.9,0,'',1],[55,0,.25,7.6,0,'gate',1],[130,40,.17,4.9,0,'',1],[110,0,.22,4.7,0,'kicker',1],
  [110,-45,.18,4.9,0,'',1],[30,0,.03,4.8,0,'',1],[50,0,.15,4.8,0,'',1],
  // Dark Pine Forest – the technical section: tight high berms, breathers between
- [50,0,.02,7.4,0,'',2],[55,80,.11,3.7,1,'',2],[40,0,.24,4.4,0,'',2],[60,-120,.11,3.7,1,'',2],[60,0,.20,3.4,0,'rollers',2],
+ [50,0,.02,7.4,0,'',2],[55,80,.11,3.7,1,'',2],[40,0,.21,4.4,0,'',2],[60,-120,.11,3.7,1,'',2],[60,0,.20,3.4,0,'rollers',2],
  [55,90,.12,3.8,1,'',2],
  [80,0,.24,3.6,0,'kicker',2],[90,-55,.13,4.6,1,'',2],
  // Golden Birch Grove – jump line: three tables in a row, trick playground
@@ -1595,12 +1595,13 @@ function buildRollerShade(){const pp=[],pc=[],pi=[];let n=0;CRESTS.length=0;
    for(const f of features){if(f.type!=='rollers')continue;
      for(const sd of [-1,1]){let rows=0;
        for(let s_=f.s0;s_<=f.s1+.01;s_+=.5){const W=widthAt(s_),e=clamp((s_-f.s0)/3,0,1)*clamp((f.s1-s_)/3,0,1),h=rh(f,s_),g0=groundAt(s_,sd*W);
-         const pts=[[W-.1,g0+.02],[W+.45,g0+(.12+.95*h)*e],[W+.95,g0+(.1+.75*h)*e],[W+1.9,groundAt(s_,sd*(W+1.9))-.12]];
+         const pts=[[W-.1,g0+.02],[W+.5,g0+(.04+.5*h)*e],[W+1.1,g0+(.03+.36*h)*e],[W+2.1,groundAt(s_,sd*(W+2.1))-.12]];
          for(const [d,y] of pts){const [X,Z]=posAt(s_,sd*d);P_.push(X,y,Z);}
          const tone=.9+.1*Math.sin(s_*1.7);C_.push(.42*tone,.29*tone,.17*tone, .56,.4,.24, .5,.36,.21, .36,.32,.18);rows++;}
        for(let r=0;r<rows-1;r++){const a=v+r*4,b=a+4;for(let k=0;k<3;k++){if(sd>0)I_.push(a+k,b+k,a+k+1,a+k+1,b+k,b+k+1);else I_.push(a+k,a+k+1,b+k,a+k+1,b+k+1,b+k);}}v+=rows*4;}}
    if(v){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));g.setIndex(I_);g.computeVertexNormals();
      const sh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));sh.castShadow=true;sh.receiveShadow=true;scene.add(sh);}}
+  buildChevrons();
   CRESTS.sort((a,b)=>a.s-b.s);if(!n)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('color',new THREE.Float32BufferAttribute(pc,4));g.setIndex(pi);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,fog:true,side:THREE.DoubleSide}));m.renderOrder=2;scene.add(m);
   // crest stakes
@@ -1616,6 +1617,16 @@ function buildRollerShade(){const pp=[],pc=[],pi=[];let n=0;CRESTS.length=0;
      vertexShader:'attribute float alpha;varying float va;void main(){va=alpha;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
      fragmentShader:'uniform float op;uniform vec3 col;varying float va;void main(){gl_FragColor=vec4(col*va*op*1.7,1.);}'});
    CGL.m=new THREE.Mesh(g2,mt);CGL.m.frustumCulled=false;CGL.m.renderOrder=3;CGL.m.visible=false;scene.add(CGL.m);}}
+function buildChevrons(){const mk=dir=>canvasTex(128,64,(g,w,h)=>{g.fillStyle='#f2e6c8';g.fillRect(0,0,w,h);g.fillStyle='#d9471c';
+    for(let k=0;k<3;k++){const x0=14+k*38;g.beginPath();if(dir>0){g.moveTo(x0,8);g.lineTo(x0+20,32);g.lineTo(x0,56);g.lineTo(x0+12,56);g.lineTo(x0+32,32);g.lineTo(x0+12,8);}else{g.moveTo(x0+32,8);g.lineTo(x0+12,32);g.lineTo(x0+32,56);g.lineTo(x0+20,56);g.lineTo(x0,32);g.lineTo(x0+20,8);}g.closePath();g.fill();}
+    g.strokeStyle='#5a3a1c';g.lineWidth=5;g.strokeRect(2,2,w-4,h-4);});
+  const texR=mk(1),texL=mk(-1),board=new THREE.PlaneGeometry(2.2,1.1),post=new THREE.CylinderGeometry(.06,.07,1.5,5);post.translate(0,.75,0);
+  const pm=new THREE.MeshLambertMaterial({color:'#6b4a2a'});let s0=0;
+  for(const sg of SEGS){const [len,turn,,,berm]=sg;if(berm&&Math.abs(turn)>=85){const dir=Math.sign(turn),tx=dir>0?texR:texL,mat=new THREE.MeshLambertMaterial({map:tx,emissive:'#ffffff',emissiveMap:tx,emissiveIntensity:.45});
+      for(const u of [.06,.24,.42]){const s_=s0+len*u,t={...sampleTrack(s_)},d=-dir*(widthAt(s_)+2.4),[X,Z]=posAt(s_,d),y=groundAt(s_,d);
+        const b=new THREE.Mesh(board,mat);b.position.set(X,y+2.05,Z);b.rotation.y=Math.atan2(-t.fx,-t.fz);b.castShadow=true;scene.add(b);
+        const p=new THREE.Mesh(post,pm);p.position.set(X,y,Z);scene.add(p);}}
+    s0+=len;}}
 function updCrestGlow(dt,gt){if(!CGL.m)return;let nx=null;
   if(state==='race'&&!P.air)for(const c of CRESTS){const d=c.s-P.s;if(d>2&&d<Math.max(26,P.v*1.4)){nx=c;break;}if(d>=Math.max(26,P.v*1.4))break;}
   const want=nx&&acts.size>0&&!P.cooked?1:0;CGL.a+=(want-CGL.a)*Math.min(1,dt*(want?6:3));
@@ -1737,7 +1748,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v84',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v85',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -2304,7 +2315,7 @@ function buildResults(f,run,final){const n=Math.floor(f.length/STRIDE),W=600,H=1
     for(const sd of [-.32,.32]){pos.push(x+t.rx*sd,gy,z+t.rz*sd);col.push(c.r,c.g,c.b);}if(q){const a=(q-1)*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}q++;RP.ribS.push(i);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.setDrawRange(0,0);
   RP.rib=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.92,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,side:THREE.DoubleSide,fog:false}));RP.rib.renderOrder=4;RP.rib.frustumCulled=false;scene.add(RP.rib);}
-function replayStart(f){const n=Math.floor(f.length/STRIDE);if(n<20)return;RP.f=f;RP.n=n;RP.dur=(n-1)/HZ;RP.t=0;RP.spd=Math.round(clamp(RP.dur/20,3,10));RP.on=true;RP.camA=0;
+function replayStart(f){const n=Math.floor(f.length/STRIDE);if(n<20)return;RP.f=f;RP.n=n;RP.dur=(n-1)/HZ;RP.t=0;RP.spd=5;RP.on=true;RP.camA=0;
   ghost.group.visible=false;$('rTL').textContent=`TIME-LAPSE ×${RP.spd}`;$('rTL').style.display='';}
 function replayStop(){RP.on=false;if(RP.rib){scene.remove(RP.rib);RP.rib.geometry.dispose();RP.rib.material.dispose();RP.rib=null;}const tl=$('rTL');if(tl)tl.style.display='none';}
 function replaySeek(ss){if(!RP.on)return;const f=RP.f;let lo=0,hi=RP.n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(f[m*STRIDE]<ss)lo=m;else hi=m;}RP.t=lo/HZ;}
@@ -2315,7 +2326,7 @@ function replayStep(dt){const f=RP.f;RP.t+=dt*RP.spd;if(RP.t>=RP.dur+1.5)RP.t=0;
   if(RP.rib){let lo=0,hi=RP.ribS.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(RP.ribS[m]<=x)lo=m;else hi=m;}RP.rib.geometry.setDrawRange(0,lo*6);}
   if(RP.ph){RP.ph.setAttribute('cx',RP.X(P.s).toFixed(1));RP.ph.setAttribute('cy',RP.Y(P.s).toFixed(1));}
   if(RP.sp&&RP.zt){let z=0;for(let k=0;k<RP.zt.length;k++)if(P.s>=RP.zt[k])z=k;RP.sp.forEach((e,k)=>e.classList.toggle('cur',k===z));}}
-function replayCam(px,py,pz,dt,gt){RP.camA+=dt*.22;const t=sampleTrack(clamp(P.s,0,L-1)),a=Math.sin(RP.camA)*1.05+.35,dist=17+Math.sin(RP.camA*.6)*5,ht=7.5+Math.sin(RP.camA*.8)*3;
+function replayCam(px,py,pz,dt,gt){RP.camA+=dt*.22;const t={...sampleTrack(clamp(P.s,0,L-1))},a=Math.sin(RP.camA)*1.05+.35,dist=17+Math.sin(RP.camA*.6)*5,ht=7.5+Math.sin(RP.camA*.8)*3;
   const bx=-t.fx*Math.cos(a)+t.rx*Math.sin(a),bz=-t.fz*Math.cos(a)+t.rz*Math.sin(a);
   camPos.set(px+bx*dist,Math.max(py+ht,groundAt(clamp(P.s-dist*Math.cos(a),0,L-1),P.d+dist*Math.sin(a))+3),pz+bz*dist);
   // frame the rider beside the panel: right half in landscape, upper half in portrait
@@ -2431,8 +2442,8 @@ function update(dt){
   // ---- camera
   const portrait=innerWidth<innerHeight;
   if(state==='menu'||state==='loading'){
-    const cs=560+Math.sin(gt*.045)*28,cd=-140+Math.sin(gt*.06)*25,c=sampleTrack(cs),l=sampleTrack(950),ld=170+Math.sin(gt*.045)*30;
-    camPos.set(c.x+c.rx*cd,c.y+44+Math.sin(gt*.07)*4,c.z+c.rz*cd);camLook.set(l.x+l.rx*ld,l.y+205,l.z+l.rz*ld);camera.position.copy(camPos);camera.lookAt(camLook);
+    const cs=1650+Math.sin(gt*.04)*45,cd=Math.sin(gt*.055)*35,c={...sampleTrack(cs)},l={...sampleTrack(3250)},ld=Math.sin(gt*.04)*40;
+    camPos.set(c.x+c.rx*cd,c.y+70+Math.sin(gt*.07)*5,c.z+c.rz*cd);camLook.set(l.x+l.rx*ld,l.y+40,l.z+l.rz*ld);camera.position.copy(camPos);camera.lookAt(camLook);
   }else if(state==='countdown'){
     const u=clamp(1-count/5.6,0,1),e=u*u*(3-2*u),side=1;
     const t0=sampleTrack(P.s),fx0=t0.fx,fz0=t0.fz,rx0=t0.rx,rz0=t0.rz;
