@@ -411,16 +411,23 @@ const START_Y=560,GRAV=12;
 let N,L,PX,PY,PZ,FX,FZ,RX,RZ,K,G,Gm,Wd,Bk,ZI,ZW,ZSTART=[],finishS;
 const features=[],hazards=[],patches=[],CORNERS=[];let BR={s0:-1,s1:-1};let LAKE,CREEK,GARDEN=null;const ISL=[];function islW(q,s){const u=s-q.s;if(u<-7||u>5)return 0;return u<0?q.b*Math.pow(1+u/7,.6):q.b*Math.sqrt(1-(u/5)*(u/5));}
 // ---- scree braids: 5 packed lines weaving over the fan, pinched together at the zone ends, the gate and the kicker
-const SCR={pins:[],tong:[],init:false};
+const SCR={pins:[],tong:[],conn:[],init:false};
 const SLOOSE={mu:.68,crr:.085,rough:.5,crashV:99,name:'loose scree'},SLINE={mu:1.15,crr:.022,rough:.1,crashV:99,name:'scree line'},SFAN={mu:.9,crr:.06,rough:.3,crashV:99,name:'scree'};
 function screeB(s){const u=s-ZSTART[1],Lz=ZSTART[2]-ZSTART[1],W=widthAt(s);let B=lerp(W*.45,W+14,smoothstep(0,50,u)*smoothstep(Lz,Lz-45,u));
   for(const p of SCR.pins)B=lerp(p.w,B,smoothstep(p.r*.3,p.r,Math.abs(s-p.s)));return B;}
 function braidD(s,k,B){const u=s-ZSTART[1];return ((k-2)*.42+(.22*Math.sin(u/29+k*1.9)+.1*Math.sin(u/11.7+k*4.3))*(k===2?.35:1))*B;}
-const braidHW=(s,k)=>(k===2?3.5:2.1)+.45*Math.sin((s-ZSTART[1])/17+k*2.1);
+const braidHW=(s,k)=>(k===2?3.5:2.1)+.45*Math.sin((s-ZSTART[1])/17+k*2.1)+2.2*(1-smoothstep(25,80,s-ZSTART[1]));   // the entrance is wide, packed and forgiving
+// connector tracks: packed diagonals from one line to its neighbour, so you can switch lines (or escape the loose stuff) without crossing scree
+function connAt(s,d){for(const c of SCR.conn){const t=(s-c.s)/c.len;if(t<0||t>1)continue;const B=screeB(s),x=lerp(braidD(s,c.a,B),braidD(s,c.b,B),t*t*(3-2*t));if(Math.abs(d-x)<c.w)return c;}return null;}
 function nearBraid(s,d){const B=screeB(s);let bd=0,bm=1e9,bk=0;for(let k=0;k<5;k++){const x=braidD(s,k,B),e=Math.abs(d-x)-braidHW(s,k);if(e<bm){bm=e;bd=x;bk=k;}}return [bd,bm,bk];}
 self.__SCR=SCR;self.__SA=(a,b)=>surfaceAt(a,b).name;function initScree(){SCR.init=true;const h=k=>{const v=Math.sin(k*91.37)*43758.5453;return v-Math.floor(v);};
+  {let j=0;for(let s=ZSTART[1]+62;s<ZSTART[2]-60;s+=34+h(j*13)*14,j++){if(SCR.pins.some(p=>p.w<2&&Math.abs(s-p.s)<p.r+14))continue;const p=[1,2,0,3,2,1,3,0][j%8],up=h(j*17)<.5;
+     SCR.conn.push({s,len:20+h(j*19)*8,a:up?p:p+1,b:up?p+1:p,w:1.25});}}
   for(let s=ZSTART[1]+40,j=0;s<ZSTART[2]-35;s+=30+h(j*3)*26,j++){if(SCR.pins.some(p=>p.w<2&&Math.abs(s-p.s)<p.r+8))continue;
-    const B=screeB(s);SCR.tong.push({s,dc:(h(j*3+1)-.5)*1.3*B,span:6+h(j*3+2)*10,sl:(h(j*7)<.5?-1:1)*(.25+h(j*5)*.45),w:1.6+h(j*11)*2.4});}}
+    if(s<ZSTART[1]+85)continue;   // no fresh scree tongues across the entrance
+    const B=screeB(s),dc=(h(j*3+1)-.5)*1.3*B,span=6+h(j*3+2)*10;
+    if(SCR.conn.some(c=>{if(s<c.s-7||s>c.s+c.len+7)return false;const t=clamp((s-c.s)/c.len,0,1),x=lerp(braidD(s,c.a,B),braidD(s,c.b,B),t*t*(3-2*t));return Math.abs(x-dc)<span+2;}))continue;   // keep connectors clear
+    SCR.tong.push({s,dc,span,sl:(h(j*7)<.5?-1:1)*(.25+h(j*5)*.45),w:1.6+h(j*11)*2.4});}}
 function inTongue(s,d){for(const t of SCR.tong){if(Math.abs(s-t.s)>t.span*.8+t.w+1)continue;const x=(d-t.dc)/t.span;if(Math.abs(x)>=1)continue;
   if(Math.abs(s-(t.s+t.sl*(d-t.dc)))<t.w*Math.sqrt(1-x*x))return true;}return false;}
 const ISLAND={mu:.68,crr:.075,rough:.6,crashV:99,name:'loose rock'};
@@ -520,7 +527,7 @@ const SURF={mu:1.08,crr:.03,rough:0,crashV:99,name:'',off:false};
 function surfaceAt(s,d){
   const zi=ZI[Math.floor(clamp(s,0,N))],W=widthAt(s),ad=Math.abs(d);SURF.off=false;SURF.crashV=99;
   if(onBridge(s)&&ad<=W+.4){SURF.mu=.8;SURF.crr=.018;SURF.rough=.15;SURF.name='planks';return SURF;}
-  if(zi===1&&!onBridge(s)){if(!SCR.init)initScree();const nb=nearBraid(s,d),on=nb[1]<0;Object.assign(SURF,inTongue(s,d)?SLOOSE:on?SLINE:SFAN);SURF.off=ad>W+.2&&!on;return SURF;}
+  if(zi===1&&!onBridge(s)){if(!SCR.init)initScree();const nb=nearBraid(s,d),cn=connAt(s,d),on=nb[1]<0||!!cn;Object.assign(SURF,cn?SLINE:inTongue(s,d)?SLOOSE:on?SLINE:SFAN);SURF.off=ad>W+.2&&!on;return SURF;}
   if(ad>W+.2){let o=OFF[zi];if(zi===0&&ad<W+14){const k=sampleTrack(s).k;if(k*d>0&&Math.abs(k)>.003)o=TUSSOCK;}
     Object.assign(SURF,o);SURF.off=true;return SURF;}
   SURF.mu=MU[zi];SURF.rough=RO[zi];SURF.crr=CRR[zi];SURF.name='dirt';
@@ -1294,6 +1301,8 @@ function buildSurfaceDetail(){
    for(let k=0;k<5;k++){let rows=0;for(let s_=ZSTART[1]+1;s_<=ZSTART[2]-1;s_+=1.25){const B=screeB(s_),c=braidD(s_,k,B),w=braidHW(s_,k)-.15,F=.6;cc.copy(lA).lerp(lB,.5+.5*Math.sin(s_*.27+k));
        const fade=smoothstep(ZSTART[1],ZSTART[1]+14,s_)*smoothstep(ZSTART[2],ZSTART[2]-14,s_);
        row([[s_,c-w-F,cc,0,.06],[s_,c-w,cc,.92*fade,.06],[s_,c+w,cc,.92*fade,.06],[s_,c+w+F,cc,0,.06]]);rows++;}quads(rows,4);}
+   for(const c of SCR.conn){let rows=0;for(let s_=c.s-1.5;s_<=c.s+c.len+1.5;s_+=.8){const t=clamp((s_-c.s)/c.len,0,1),B=screeB(s_),x=lerp(braidD(s_,c.a,B),braidD(s_,c.b,B),t*t*(3-2*t)),F=.5;cc.copy(lA).lerp(lB,.5+.5*Math.sin(s_*.31));
+       const e=smoothstep(c.s-1.5,c.s+1,s_)*smoothstep(c.s+c.len+1.5,c.s+c.len-1,s_)*.95;row([[s_,x-c.w-F,cc,0,.065],[s_,x-c.w,cc,e,.065],[s_,x+c.w,cc,e,.065],[s_,x+c.w+F,cc,0,.065]]);rows++;}quads(rows,4);}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('color',new THREE.Float32BufferAttribute(pc,4));g.setIndex(pi);g.computeVertexNormals();
    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,map:grainTex(),roughness:1,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));m.receiveShadow=true;m.renderOrder=1;scene.add(m);
    // tongues: pale, fresh, with a darker toe on the downhill edge, sprinkled with stones
@@ -1748,7 +1757,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v85',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v86',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -2137,7 +2146,7 @@ function physics(dt){
     if(sinT>0)ab=Math.min(ab,Math.max(1,5.5-G0*GSC*sinT*2.2));}   // uphill: gentle
   P.brakeA=ab;
   // ---- friction circle: whatever grip braking uses is gone for cornering
-  const aMax0=latLimit(mu,onB)*cosT*(1-.22*gas)*(1-.45*(P.light||0)),aMax=Math.sqrt(Math.max(0,aMax0*aMax0-ab*ab));
+  const aMax0=latLimit(mu,onB)*cosT*(1-.22*gas)*(1-.45*(P.light||0));ab=Math.min(ab,aMax0*.9);P.brakeA=ab;const aMax=Math.sqrt(Math.max(0,aMax0*aMax0-ab*ab));
   const aNom=latLimit(1.2,onB),cmdMax=Math.min(lerp(.85,1.35,smoothstep(5,13,v)),1.25*aNom/Math.max(v,7))*(1+.14*smoothstep(18,30,v))*(1-.32*gas),st=racing?steer:0;   // pushing / tucking = weight forward, much less steering
   let aLat=0,slip=0;
   if(!P.air){
@@ -2170,7 +2179,7 @@ function physics(dt){
     P.pedal=racing&&(auto||P.pushPed)&&Math.abs(aLat)<6&&!P.pumping;   // only the gentle soft-pedal at walking pace so you never stall; PUSH itself is a tuck
     if(P.pedal){if(P.pushPed){const fade=1-smoothstep(9.5,11.1,v);F+=Math.min(300,650*fade/Math.max(v,2));}else{const pw=2100*.3;F+=Math.min(620*.4,.96*pw/Math.max(v,1));}}
     F-=M*ab;
-    const at=Math.abs(P.aTire||0),u=at/Math.max(aMax,.1);F-=M*at*.085*u*u+M*slip*3.2;   // tyre scrub in corners / sliding
+    const at=Math.abs(P.aTire||0),u=Math.min(1.6,at/Math.max(aMax,1.5));F-=M*Math.min(G0*.6,at*.085*u*u+Math.min(slip,1.5)*3.2);   // tyre scrub in corners / sliding (bounded: grip near zero must not become a wall)
     if(P.pumping){P.pumpA=-dev*G0*2.6*P.extPow*smoothstep(0,.1,P.ext);F+=M*P.pumpA;P.pumpGain+=P.pumpA*dt;
       if(!P.pumpFx&&P.pumpA>.5){P.pumpFx=true;{const ch=clock-(P.pLast??-9)<2.6?Math.min((P.pChain||0)+1,5):1;P.pChain=ch;P.pLast=clock;const dvp=(.85+.45*P.extPow)*(1+.12*(ch-1));P.v+=dvp;pumpFb(dvp,ch);}fovPunch=Math.max(fovPunch,1);burstDust(2.4);burstDust(2.4);P.pumpGlow=1;ringPing();addRing(.26+.12*P.extPow+.04*(P.pChain-1));
         {const t=sampleTrack(P.s),x=t.x+t.rx*P.d,z=t.z+t.rz*P.d;for(let i=0;i<18;i++){const a=Math.random()*6.283,r=1+Math.random()*2.2;spawn(x,P.y+.15,z,Math.cos(a)*r+t.fx*2,.6+Math.random()*1.6,Math.sin(a)*r+t.fz*2,.45+Math.random()*.3,.22+Math.random()*.12,1,.86,.42,1,.5);}}
