@@ -412,7 +412,7 @@ const SEGS=[
  // Creek Gorge – steep chute, long bridge, pump rollers along the creek
  [90,-45,.12,4.6,1.3,'',4],[50,0,.26,4.4,0,'',4],[50,0,.06,4.4,0,'bridge',4],[45,0,.16,3.8,0,'rollers',4],[60,50,.13,4.2,1,'',4],
  // Lake Meadow – wide, steep, flat-out into the finish
- [50,0,.20,6.5,0,'',5],[90,-45,.14,7.0,1.2,'hip',5],[85,0,.20,7.0,0,'kicker',5],[80,25,.14,7.5,1,'',5],[35,24,.26,7.5,.4,'',5],[35,-24,.26,7.5,.4,'',5],
+ [80,0,.20,6.5,0,'kicker',5],[60,-45,.14,7.0,1.2,'',5],[85,0,.20,7.0,0,'kicker',5],[80,25,.14,7.5,1,'',5],[35,24,.26,7.5,.4,'',5],[35,-24,.26,7.5,.4,'',5],
  [60,0,.15,7.5,0,'table',5],[220,0,.07,7.5,0,'finish',5],
 ];
 const START_Y=560,GRAV=12;
@@ -1794,7 +1794,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v93',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v94',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -2193,7 +2193,8 @@ function physics(dt){
     // No assists. Horizontal sideways acceleration = what the tyres give (your steering, capped by grip)
     // + what a banked surface gives for free: its normal force leans toward the inside, a = g·sinβ·cosβ.
     const vv=Math.max(v,2.5),beta=Math.atan(onB),aBank=G0*Math.sin(beta)*Math.cos(beta);
-    const wd=st*cmdMax+aBank/Math.max(v,9)*smoothstep(3,9,v);   /* a berm only carries you when you ride it with speed */
+    let wb=aBank/Math.max(v,9)*smoothstep(3,9,v);const wbCap=Math.abs(k)*v*1.08+.04;wb=clamp(wb,-wbCap,wbCap);   /* a berm carries you along its curve at most, never past it */
+    const wd=st*cmdMax+wb;
     const wmax=aMax/vv;HG.cap=1-.42*gas;HG.grip=clamp(wmax/Math.max(1e-4,cmdMax/HG.cap),0,1.3);P.wr+=(clamp(wd,-wmax,wmax)-P.wr)*Math.min(1,dt*lerp(3.6,9,smoothstep(6,18,v)));const w=P.wr;   // yaw rate follows with a lean-in lag
     slip=v>4?Math.max(0,Math.abs(wd)/Math.max(wmax,1e-3)-1):0;P.sliding=slip>.05;
     P.slide+=(clamp(slip,0,1.5)*Math.sign(wd)-P.slide)*Math.min(1,dt*6);
@@ -2761,14 +2762,15 @@ function adapt(raw,dt){
   // dynamic resolution: the painting is rendered at PAINT.ss px tall; when frames run long it steps down (invisible under the brush strokes),
   // and creeps back up after a stretch of smooth frames. Only if that isn't enough does the even-30 fps safety net kick in.
   if(state==='race'&&!FPS_CAP){DR.lock-=dt;DR.ban-=dt;DR.up-=dt;
-    if(ft>19.5)DR.slow+=dt;else DR.slow=Math.max(0,DR.slow-dt*2);
-    if(DR.slow>1.2&&DR.lock<=0&&DR.ss>DR.min){if(DR.up>0)DR.ban=25;setSS(DR.ss-24);DR.slow=0;DR.lock=2;}
+    if(ft>20.5)DR.slow+=dt;else DR.slow=Math.max(0,DR.slow-dt*2);
+    if(DR.chk>0){DR.chk-=dt;if(DR.chk<=0&&ft>DR.pre-.8&&DR.ss<DR.max){setSS(DR.ss+24);DR.ban=45;DR.lock=2;}}   // the drop didn't buy any speed: undo it and stay sharp
+    if(DR.slow>1.6&&DR.lock<=0&&DR.ban<=0&&DR.ss>DR.min){if(DR.up>0)DR.ban=25;DR.pre=ft;DR.chk=3;setSS(DR.ss-24);DR.slow=0;DR.lock=3.2;}
     if(ft<18&&DR.ss<DR.max&&DR.lock<=0&&DR.ban<=0){DR.good+=dt;if(DR.good>5){setSS(DR.ss+24);DR.good=0;DR.lock=2;DR.up=3;}}else DR.good=0;}
   if(FPS_CAP){capT+=dt;if(capT>30){FPS_CAP=0;capT=0;slowT=0;if(LOG&&state==='race')logEv('fps_cap','off');}return;}
   slowT=ft>24&&DR.ss<=DR.min?slowT+dt:0;
   if(slowT>4){FPS_CAP=30;capT=0;slowT=0;if(LOG&&state==='race')logEv('fps_cap',30);}
 }
-const DR={ss:340,max:340,min:244,slow:0,good:0,lock:0,ban:0,up:0};
+const DR={ss:340,max:364,min:268,slow:0,good:0,lock:0,ban:0,up:0,chk:0,pre:0};
 function setSS(v){v=clamp(Math.round(v),DR.min,DR.max);if(v===DR.ss&&PAINT.ss===v)return;DR.ss=v;PAINT.ss=v;sizePaint();if(dust)dust.material.uniforms.pr.value=PAINT.ss/Math.max(1,Math.min(innerWidth,innerHeight));if(LOG&&state==='race')logEv('res',v);}
 let stableT=0,upLock=0;
 const PX1=new Uint8Array(4);let probeT=2,probeMs=0,probeN=0;
