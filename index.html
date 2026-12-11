@@ -399,7 +399,7 @@ const NZ=ZONES.length;
 const SEGS=[
  // Alpine Ridge – steep start to build speed, then keep it
  [45,0,.24,7.4,0,'start',0],[90,55,.22,7.2,1,'',0],[75,0,.22,6.8,0,'kicker',0],[150,-85,.16,7.4,1.4,'',0],
- [50,0,.20,6.8,0,'pump',0],[65,0,.18,6.6,0,'pump',0],[95,112,.15,7.0,1,'',0],[75,0,.22,6.6,0,'table',0],
+ [50,0,.20,6.8,0,'pump',0],[65,0,.18,6.6,0,'pump',0],[95,112,.15,7.0,.7,'',0],[75,0,.22,6.6,0,'table',0],
  // Scree Field – an open fan: five braided lines, tongues of fresh scree across them, one monolith gate
  [130,-40,.18,4.9,0,'',1],[55,0,.25,7.6,0,'gate',1],[130,40,.17,4.9,0,'',1],[110,0,.22,4.7,0,'kicker',1],
  [110,-45,.18,4.9,0,'',1],[30,0,.03,4.8,0,'',1],[50,0,.15,4.8,0,'',1],
@@ -408,7 +408,7 @@ const SEGS=[
  [55,90,.12,4.3,1,'',2],
  [80,0,.24,3.6,0,'kicker',2],[90,-55,.13,4.6,1.4,'',2],
  // Golden Birch Grove – jump line: three tables in a row, trick playground
- [60,70,.15,4.4,1,'',3],[255,0,.19,4.2,0,'jumpline',3],[100,-85,.15,5.2,1.7,'',3],[40,0,.18,4.0,0,'rollers',3],[15,0,.17,4.6,0,'',3],[60,60,.15,4.8,1.2,'',3],[80,0,.25,3.8,0,'stepdown',3],
+ [60,70,.15,4.4,1,'',3],[255,0,.19,4.2,0,'jumpline',3],[100,-85,.15,5.2,1.7,'',3],[40,0,.18,4.0,0,'rollers',3],[15,0,.17,4.6,0,'',3],[60,60,.15,4.8,1,'',3],[80,0,.25,3.8,0,'stepdown',3],
  // Creek Gorge – steep chute, long bridge, pump rollers along the creek
  [90,-45,.12,4.6,1.3,'',4],[50,0,.26,4.4,0,'',4],[50,0,.06,4.4,0,'bridge',4],[45,0,.16,3.8,0,'rollers',4],[60,50,.13,4.2,1,'',4],
  // Lake Meadow – wide, steep, flat-out into the finish
@@ -1606,9 +1606,9 @@ function buildRollerShade(){const pp=[],pc=[],pi=[];let n=0;CRESTS.length=0;
       // trough = packed, darker dirt; crest = a thin sun-bleached lip where you let go
       const tr=Math.pow(Math.cos(Math.PI*ph),8),lip=Math.exp(-Math.pow((ph-.46)/.035,2));
       let r=0,g=0,b=0,a=0;const add=(c,w)=>{r+=c[0]*w;g+=c[1]*w;b+=c[2]*w;a+=w;};
-      if(k>0)add([1,.78,.46],.42*k);else add([.16,.08,.03],.62*-k);
-      add([.2,.11,.04],.24*tr);add([.93,.7,.42],.3*lip);
-      if(a>0){r/=a;g/=a;b/=a;}a=Math.min(.72,a)*fe;
+      const face=smoothstep(.06,.2,ph)*smoothstep(.46,.36,ph),back=smoothstep(.52,.62,ph)*smoothstep(.98,.84,ph),sun=1+.3*k;
+      add([.78,.56,.32],.17*face*sun);add([.19,.1,.04],.3*back*(2-sun));add([.17,.09,.035],.26*tr);add([.86,.66,.42],.32*lip);
+      if(a>0){r/=a;g/=a;b/=a;}a=Math.min(.5,a)*fe;
       for(const [d,al] of [[-W-.9,0],[-W+.3,1],[0,1],[W-.3,1],[W+.9,0]]){const [X,Z]=posAt(s_,d);pp.push(X,groundAt(s_,d)+.05,Z);pc.push(r,g,b,a*al);}rows++;}
     for(let r=0;r<rows-1;r++){const a=n+r*5,b=a+5;for(let k=0;k<4;k++)pi.push(a+k,b+k,a+k+1,a+k+1,b+k,b+k+1);}n+=rows*5;}
   {const P_=[],C_=[],I_=[];let v=0;const rh=(f,s_)=>{const q=Math.sin(Math.PI*(s_-f.s0)/f.P);return f.A*q*q;};
@@ -1794,7 +1794,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v94',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v95',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -1960,12 +1960,12 @@ function land(vp,lsl){
   if(S.off){if(P.airT<.35&&!P.fromRamp){P.v*=.985;return;}                  // skipping over bumpy ground: no penalty
     if(P.v>S.crashV||gl>7){P.spin=P.spinT=P.flip=P.flipT=0;crash(`Landed in the ${S.name}!`);return;}
     const keep=S.name.includes('scree')?.85:.6;const lost=Math.round(P.v*(1-keep)*3.6);P.v*=keep;shake=.6;pop(`Rough landing<small style="color:#ff8a7a">−${lost} km/h</small>`);P.spin=P.spinT=P.flip=P.flipT=0;P.settle=2;return;}
-  const spins=Math.round(Math.abs(P.spinT)/(Math.PI*2)),flips=Math.round(P.flipT/(Math.PI*2));P.spin=P.spinT=P.flip=P.flipT=0;
+  const spins=Math.round(Math.abs(P.spinT)/(Math.PI*2)),flips=Math.round(P.flipT/(Math.PI*2)),sDir=P.spinT<0?'L':'R';P.spin=P.spinT=P.flip=P.flipT=0;
   shake=Math.max(shake,clamp((gl-1)*.15,.1,.8));blip(gl>3?80:130,.18,'triangle',clamp(gl*.05,.08,.3),.6);
   if(gl>4.2){const loss=Math.min(.3,.04*(gl-4.2));shake=Math.max(shake,clamp((gl-4)*.12,.3,1));logEv('heavy',r1(gl),Math.round(P.v*loss*3.6));P.v*=1-loss;if(false)pop(`Heavy landing · ${gl.toFixed(1)} g<small style="color:#ff8a7a">−${Math.round(P.v/(1-loss)*loss*3.6)} km/h</small>`);}
   if(spins>0||flips>0){tricks++;const D=spins+1.8*flips+(spins&&flips?.8:0);   // 360 ≈ +8 km/h, flip ≈ +11, 720 ≈ +12, 360 flip ≈ +23 when fresh
     const name=(flips?(flips>1?'DOUBLE BACKFLIP':'BACKFLIP'):'')+(flips&&spins?' ':'')+(spins?(spins*360)+'':'');
-    const rep=P.lastTrick===name?(P.trickRep||0)+1:0;P.lastTrick=name;P.trickRep=rep;const fresh=[1,.6,.35,.2][Math.min(rep,3)],dv=(1.2+.9*Math.pow(D,1.35))*fresh;
+    const key=name+(spins?sDir:''),rep=P.lastTrick===key?(P.trickRep||0)+1:0;P.lastTrick=key;P.trickRep=rep;const fresh=[1,.6,.35,.2][Math.min(rep,3)],dv=(1.5+1.0*Math.pow(D,1.35))*fresh;   // 360 ≈ +9, flip ≈ +13 fresh
     if(LOG){LOG.x.tr.landed++;LOG.x.tr.types[name]=(LOG.x.tr.types[name]||0)+1;}
     boost(dv,(.8+.3*D)*(.5+.5*fresh),rep?`${name} again<small>+${Math.round(dv*3.6)} km/h · mix it up!</small>`:`${name}!<small>🔥 BOOST +${Math.round(dv*3.6)} km/h</small>`);addRing(.1*Math.pow(D,1.45)*fresh);if(navigator.vibrate)try{navigator.vibrate([20,40,30]);}catch(e){}}
   else if(P.airT>.7&&gl<2.6&&lsl<-.1){boost(1.8,.6,`Smooth!<small>+${Math.round(1.8*3.6)} km/h</small>`);}
@@ -2172,7 +2172,7 @@ function record(dt){recT+=dt;while(recT>=1/HZ){recT-=1/HZ;
 // ================= update =================
 const M=100,M_EFF=104,G0=9.81,GSC=1.45;   // rider+bike kg, + wheel rotational inertia, gravity (×1.45 game boost for speed)
 // Max lateral acceleration a tyre can give: flat = μg; a berm adds the ground's own push (banked-curve formula), capped at 2.6 g.
-function latLimit(mu,B){/*hoisted*/const b=Math.atan(Math.abs(B));if(b<.02)return mu*G0;const c=Math.cos(b),sn=Math.sin(b);return Math.min(3.0*G0,G0*(sn+mu*c)/Math.max(.35,c-mu*sn));}
+function latLimit(mu,B){/*hoisted*/const b=Math.atan(Math.abs(B));if(b<.02)return mu*G0;const c=Math.cos(b),sn=Math.sin(b);return Math.min(2.0*G0,G0*(sn+mu*c)/Math.max(.35,c-mu*sn));}
 function physics(dt){
   const t=sampleTrack(P.s),racing=state==='race',W=widthAt(P.s),B=bankAt(P.s),k=t.k,tg=t.g,zi=ZI[Math.floor(P.s)];
   const S=surfaceAt(P.s,P.d),mu0=S.mu,onB=(!P.air&&!S.off)?B:0,v=P.v;
@@ -2762,15 +2762,15 @@ function adapt(raw,dt){
   // dynamic resolution: the painting is rendered at PAINT.ss px tall; when frames run long it steps down (invisible under the brush strokes),
   // and creeps back up after a stretch of smooth frames. Only if that isn't enough does the even-30 fps safety net kick in.
   if(state==='race'&&!FPS_CAP){DR.lock-=dt;DR.ban-=dt;DR.up-=dt;
-    if(ft>20.5)DR.slow+=dt;else DR.slow=Math.max(0,DR.slow-dt*2);
-    if(DR.chk>0){DR.chk-=dt;if(DR.chk<=0&&ft>DR.pre-.8&&DR.ss<DR.max){setSS(DR.ss+24);DR.ban=45;DR.lock=2;}}   // the drop didn't buy any speed: undo it and stay sharp
-    if(DR.slow>1.6&&DR.lock<=0&&DR.ban<=0&&DR.ss>DR.min){if(DR.up>0)DR.ban=25;DR.pre=ft;DR.chk=3;setSS(DR.ss-24);DR.slow=0;DR.lock=3.2;}
+    if(ft>19.2)DR.slow+=dt;else DR.slow=Math.max(0,DR.slow-dt*2);
+    if(DR.chk>0){DR.chk-=dt;if(DR.chk<=0&&ft>DR.pre-.35&&DR.ss<DR.max){setSS(DR.ss+24);DR.ban=45;DR.lock=2;}}   // the drop didn't buy any speed: undo it and stay sharp
+    if(DR.slow>1.6&&DR.lock<=0&&DR.ban<=0&&DR.ss>DR.min){if(DR.up>0)DR.ban=25;DR.pre=ft;DR.chk=5;setSS(DR.ss-24);DR.slow=0;DR.lock=5.2;}
     if(ft<18&&DR.ss<DR.max&&DR.lock<=0&&DR.ban<=0){DR.good+=dt;if(DR.good>5){setSS(DR.ss+24);DR.good=0;DR.lock=2;DR.up=3;}}else DR.good=0;}
   if(FPS_CAP){capT+=dt;if(capT>30){FPS_CAP=0;capT=0;slowT=0;if(LOG&&state==='race')logEv('fps_cap','off');}return;}
   slowT=ft>24&&DR.ss<=DR.min?slowT+dt:0;
   if(slowT>4){FPS_CAP=30;capT=0;slowT=0;if(LOG&&state==='race')logEv('fps_cap',30);}
 }
-const DR={ss:340,max:364,min:268,slow:0,good:0,lock:0,ban:0,up:0,chk:0,pre:0};
+const DR={ss:316,max:340,min:268,slow:0,good:0,lock:0,ban:0,up:0,chk:0,pre:0};
 function setSS(v){v=clamp(Math.round(v),DR.min,DR.max);if(v===DR.ss&&PAINT.ss===v)return;DR.ss=v;PAINT.ss=v;sizePaint();if(dust)dust.material.uniforms.pr.value=PAINT.ss/Math.max(1,Math.min(innerWidth,innerHeight));if(LOG&&state==='race')logEv('res',v);}
 let stableT=0,upLock=0;
 const PX1=new Uint8Array(4);let probeT=2,probeMs=0,probeN=0;
