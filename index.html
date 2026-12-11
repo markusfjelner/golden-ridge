@@ -399,16 +399,16 @@ const NZ=ZONES.length;
 const SEGS=[
  // Alpine Ridge – steep start to build speed, then keep it
  [45,0,.24,7.4,0,'start',0],[90,55,.22,7.2,1,'',0],[75,0,.22,6.8,0,'kicker',0],[150,-85,.16,7.4,1.4,'',0],
- [50,0,.20,6.8,0,'pump',0],[65,0,.18,6.6,0,'pump',0],[95,112,.15,7.0,.7,'',0],[75,0,.22,6.6,0,'table',0],
+ [50,0,.20,6.8,0,'pump',0],[65,0,.18,6.6,0,'pump',0],[95,112,.15,7.0,.7,'',0],[75,0,.25,6.6,0,'table',0],
  // Scree Field – an open fan: five braided lines, tongues of fresh scree across them, one monolith gate
  [130,-40,.18,4.9,0,'',1],[55,0,.25,7.6,0,'gate',1],[130,40,.17,4.9,0,'',1],[110,0,.22,4.7,0,'kicker',1],
  [110,-45,.18,4.9,0,'',1],[30,0,.03,4.8,0,'',1],[50,0,.15,4.8,0,'',1],
  // Dark Pine Forest – the technical section: tight high berms, breathers between
- [50,0,.02,7.4,0,'',2],[55,80,.11,4.3,1,'',2],[40,0,.21,4.4,0,'',2],[60,-120,.11,4.5,1,'',2],[60,0,.20,3.4,0,'rollers',2],
+ [50,0,.02,7.4,0,'',2],[55,80,.11,4.3,1,'',2],[40,0,.24,4.4,0,'',2],[60,-120,.11,5.0,.75,'',2],[60,0,.24,3.6,0,'rollers',2],
  [55,90,.12,4.3,1,'',2],
- [80,0,.24,3.6,0,'kicker',2],[90,-55,.13,4.6,1.4,'',2],
+ [80,0,.27,3.6,0,'kicker',2],[90,-55,.13,4.6,1.4,'',2],
  // Golden Birch Grove – jump line: three tables in a row, trick playground
- [60,70,.15,4.4,1,'',3],[255,0,.19,4.2,0,'jumpline',3],[100,-85,.15,5.2,1.7,'',3],[40,0,.18,4.0,0,'rollers',3],[15,0,.17,4.6,0,'',3],[60,60,.15,4.8,1,'',3],[80,0,.25,3.8,0,'stepdown',3],
+ [60,70,.15,4.4,1,'',3],[255,0,.21,4.2,0,'jumpline',3],[100,-85,.15,5.2,1.7,'',3],[40,0,.22,4.0,0,'rollers',3],[15,0,.17,4.6,0,'',3],[60,60,.15,4.8,1,'',3],[80,0,.25,3.8,0,'stepdown',3],
  // Creek Gorge – steep chute, long bridge, pump rollers along the creek
  [90,-45,.12,4.6,1.3,'',4],[50,0,.26,4.4,0,'',4],[50,0,.06,4.4,0,'bridge',4],[45,0,.16,3.8,0,'rollers',4],[60,50,.13,4.2,1,'',4],
  // Lake Meadow – wide, steep, flat-out into the finish
@@ -540,7 +540,9 @@ function surfaceAt(s,d){
   if(onBridge(s)&&ad<=W+.4){SURF.mu=.8;SURF.crr=.018;SURF.rough=.15;SURF.name='planks';return SURF;}
   if(zi===1&&!onBridge(s)){if(!SCR.init)initScree();const nb=nearBraid(s,d),cn=connAt(s,d),on=nb[1]<0||!!cn;Object.assign(SURF,cn?SLINE:inTongue(s,d)?SLOOSE:on?SLINE:SFAN);SURF.off=ad>W+.2&&!on;return SURF;}
   if(ad>W+.2){let o=OFF[zi];if(zi===0&&ad<W+14){const k=sampleTrack(s).k;if(k*d>0&&Math.abs(k)>.003)o=TUSSOCK;}
-    Object.assign(SURF,o);SURF.off=true;return SURF;}
+    Object.assign(SURF,o);SURF.off=true;
+    if(ad<W+1.4){const u=(ad-W-.2)/1.2,e=u*u;SURF.mu=lerp(MU[zi],o.mu,e);SURF.crr=lerp(CRR[zi],o.crr,e);SURF.rough=lerp(RO[zi],o.rough,e);SURF.crashV=99;SURF.off=u>.5;SURF.name=u>.5?o.name:'verge';}   // a soft verge, not a wall
+    return SURF;}
   SURF.mu=MU[zi];SURF.rough=RO[zi];SURF.crr=CRR[zi];SURF.name='dirt';
   if(GARDEN&&s>GARDEN.s&&s<GARDEN.s+60)for(const q of ISL){if(Math.abs(d-q.d)<islW(q,s)){SURF.mu=ISLAND.mu;SURF.crr=ISLAND.crr;SURF.rough=ISLAND.rough;SURF.name=ISLAND.name;return SURF;}}
   for(const p of patches)if(s>=p.s0&&s<=p.s1&&d>=p.dmin&&d<=p.dmax){const q=PT[p.type];SURF.mu=q.mu;SURF.crr=q.crr;SURF.rough=q.rough;SURF.name=q.name;break;}
@@ -1794,7 +1796,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v95',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v96',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -1963,9 +1965,9 @@ function land(vp,lsl){
   const spins=Math.round(Math.abs(P.spinT)/(Math.PI*2)),flips=Math.round(P.flipT/(Math.PI*2)),sDir=P.spinT<0?'L':'R';P.spin=P.spinT=P.flip=P.flipT=0;
   shake=Math.max(shake,clamp((gl-1)*.15,.1,.8));blip(gl>3?80:130,.18,'triangle',clamp(gl*.05,.08,.3),.6);
   if(gl>4.2){const loss=Math.min(.3,.04*(gl-4.2));shake=Math.max(shake,clamp((gl-4)*.12,.3,1));logEv('heavy',r1(gl),Math.round(P.v*loss*3.6));P.v*=1-loss;if(false)pop(`Heavy landing · ${gl.toFixed(1)} g<small style="color:#ff8a7a">−${Math.round(P.v/(1-loss)*loss*3.6)} km/h</small>`);}
-  if(spins>0||flips>0){tricks++;const D=spins+1.8*flips+(spins&&flips?.8:0);   // 360 ≈ +8 km/h, flip ≈ +11, 720 ≈ +12, 360 flip ≈ +23 when fresh
+  if(spins>0||flips>0){tricks++;const D=Math.pow(spins,1.6)+1.8*flips+(spins&&flips?.8:0);   // extra rotations pay more than linearly: 720 ≈ +21 km/h   // 360 ≈ +8 km/h, flip ≈ +11, 720 ≈ +12, 360 flip ≈ +23 when fresh
     const name=(flips?(flips>1?'DOUBLE BACKFLIP':'BACKFLIP'):'')+(flips&&spins?' ':'')+(spins?(spins*360)+'':'');
-    const key=name+(spins?sDir:''),rep=P.lastTrick===key?(P.trickRep||0)+1:0;P.lastTrick=key;P.trickRep=rep;const fresh=[1,.6,.35,.2][Math.min(rep,3)],dv=(1.5+1.0*Math.pow(D,1.35))*fresh;   // 360 ≈ +9, flip ≈ +13 fresh
+    const key=name+(spins?sDir:''),rep=P.lastTrick===key?(P.trickRep||0)+1:0;P.lastTrick=key;P.trickRep=rep;const fresh=[1,.6,.35,.2][Math.min(rep,3)],dv=Math.min(9,1.5+1.0*Math.pow(D,1.35))*fresh;   // 360 ≈ +9, flip ≈ +13 fresh
     if(LOG){LOG.x.tr.landed++;LOG.x.tr.types[name]=(LOG.x.tr.types[name]||0)+1;}
     boost(dv,(.8+.3*D)*(.5+.5*fresh),rep?`${name} again<small>+${Math.round(dv*3.6)} km/h · mix it up!</small>`:`${name}!<small>🔥 BOOST +${Math.round(dv*3.6)} km/h</small>`);addRing(.1*Math.pow(D,1.45)*fresh);if(navigator.vibrate)try{navigator.vibrate([20,40,30]);}catch(e){}}
   else if(P.airT>.7&&gl<2.6&&lsl<-.1){boost(1.8,.6,`Smooth!<small>+${Math.round(1.8*3.6)} km/h</small>`);}
@@ -2257,6 +2259,7 @@ function physics(dt){
   offTrack=!P.air&&S.off;
   if(bridge){if(ad>W+.15&&!P.air){P.d=Math.sign(P.d)*(W+.15);P.h*=.25;P.v*=Math.exp(-dt*3);shake=Math.max(shake,.35);}}   // the railing catches you
   else{const lim=W+ZONES[zi].edge;if(ad>lim){const trees=lim-W<4;if(trees&&P.v>8&&racing)crash('Into the trees!');P.d=Math.sign(P.d)*lim;P.h*=1-Math.min(1,dt*8);P.v*=Math.exp(-dt*(trees?6:1.6));}}
+  {const od=Math.abs(P.d)-widthAt(P.s),lim=(ZI[Math.floor(P.s)]===0||ZI[Math.floor(P.s)]===5)?6:4.5;P.farT=racing&&!P.air&&ZI[Math.floor(P.s)]!==1&&od>lim?(P.farT||0)+dt:0;if(P.farT>.35){P.farT=0;crash('Off the trail!');return;}}
   P.stuckT=racing&&offTrack&&P.v<2.5?(P.stuckT||0)+dt:0;if(P.stuckT>1.5){P.stuckT=0;logEv('rescue');pop('Back on the trail');respawn();}
   if(racing&&offTrack&&!P.wasOff&&P.v>S.crashV)crash(`Lost it in the ${S.name}!`);
   P.wasOff=offTrack;
