@@ -408,9 +408,9 @@ const SEGS=[
  [55,90,.12,4.3,1,'',2],
  [80,0,.24,3.6,0,'kicker',2],[90,-55,.13,4.6,1.4,'',2],
  // Golden Birch Grove – jump line: three tables in a row, trick playground
- [60,70,.15,4.4,1,'',3],[270,0,.19,4.2,0,'jumpline',3],[100,-85,.15,5.2,1.7,'',3],[40,0,.18,4.0,0,'rollers',3],[60,60,.15,4.2,1,'',3],[80,0,.25,3.8,0,'stepdown',3],
+ [60,70,.15,4.4,1,'',3],[255,0,.19,4.2,0,'jumpline',3],[100,-85,.15,5.2,1.7,'',3],[40,0,.18,4.0,0,'rollers',3],[15,0,.17,4.6,0,'',3],[60,60,.15,4.8,1.2,'',3],[80,0,.25,3.8,0,'stepdown',3],
  // Creek Gorge – steep chute, long bridge, pump rollers along the creek
- [90,-45,.12,4.6,1.3,'',4],[50,0,.26,3.8,0,'',4],[50,0,.06,4.4,0,'bridge',4],[45,0,.16,3.8,0,'rollers',4],[60,50,.13,4.2,1,'',4],
+ [90,-45,.12,4.6,1.3,'',4],[50,0,.26,4.4,0,'',4],[50,0,.06,4.4,0,'bridge',4],[45,0,.16,3.8,0,'rollers',4],[60,50,.13,4.2,1,'',4],
  // Lake Meadow – wide, steep, flat-out into the finish
  [50,0,.20,6.5,0,'',5],[90,-45,.14,7.0,1.2,'hip',5],[85,0,.20,7.0,0,'kicker',5],[80,25,.14,7.5,1,'',5],[35,24,.26,7.5,.4,'',5],[35,-24,.26,7.5,.4,'',5],
  [60,0,.15,7.5,0,'table',5],[220,0,.07,7.5,0,'finish',5],
@@ -457,10 +457,10 @@ function buildTrack(){
       if(zone===2&&feat==='rollers')pat(s+len*.25,s+len*.25+12,rand()<.5?-1:1,'roots');
       if(zone===3&&!turn&&feat===''&&rand()<.5)pat(s+len*.3,s+len*.3+12,rand()<.5?-1:1,'leaves');
       if(zone===0&&feat==='rollers')pat(s+len*.3,s+len*.3+12,rand()<.5?-1:1,'rocks');}
-    if(feat==='hip')features.push({type:'kicker',s0:s+3,len:10,H:1.7,hip:1});   // take off straight, land in the turn
+    if(feat==='hip')features.push({type:'kicker',s0:s+1,len:10,H:1.35,hip:1});   // take off straight, land in the turn
     if(feat==='kicker'||feat==='stepdown'){features.push({type:'kicker',s0:s+18,len:10,H:1.85,step:feat==='stepdown'});if(zone===1)SCR.pins.push({s:s+18,r:30,w:1.2},{s:s+48,r:32,w:1.6});}   // long smooth run-in: no crest right before the ramp
     if(feat==='table')features.push({type:'table',s0:s+6,up:9,flat:7,down:zone===5?22:12,H:1.7});   // the last table is hit at ~125 km/h: a long landing catches it
-    if(feat==='jumpline')for(let q=0;q<3;q++)features.push({type:'table',s0:s+8+q*76,up:9,flat:8,down:12,H:1.6});
+    if(feat==='jumpline')for(let q=0;q<3;q++)features.push({type:'table',s0:s+8+q*76,up:9,flat:8,down:14,H:1.8});
     if(feat==='rollers')features.push({type:'rollers',s0:s+4,s1:s+len-4,A:.62,P:30});
     if(feat==='pump')features.push({type:'rollers',s0:s+(features.some(f=>f.pump&&Math.abs(f.s1-s)<1)?0:4),s1:s+len,A:.78,P:38,pump:1});
     if(feat==='bridge')BR={s0:s+3,s1:s+len-3};
@@ -1794,7 +1794,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v92',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v93',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -1931,7 +1931,7 @@ function crash(reason){
 }
 function respawn(){
   for(const h of hazards)if(Math.abs(P.s-h.s)<3)P.s=h.s+3;
-  P.d=Math.abs(P.d)>widthAt(P.s)*.8?0:P.d*.5;P.h=0;P.wr=0;P.v=0;P.air=false;P.y=surfaceY(P.s,P.d);P.vy=0;P.settle=3;P.inv=1.4;P.cz=P.cx=P.lift=0;state='race';
+  P.d=Math.abs(P.d)>widthAt(P.s)*.8?0:P.d*.5;P.h=0;P.wr=0;P.v=7.5;P.air=false;P.y=surfaceY(P.s,P.d);P.vy=0;P.settle=3;P.inv=1.4;P.cz=P.cx=P.lift=0;state='race';
 }
 function useBoost(){
   if(state!=='race')return;
@@ -1948,8 +1948,6 @@ function boost(dv,dur,label){
   if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){}
 }
 function land(vp,lsl){
-  const hip=P.hipA,wh=P.whip||0;P.hipA=false;P.whip=0;
-  if(hip&&Math.abs(wh)>.12&&Math.abs(P.h)<.22&&P.airT>.5)setTimeout(()=>{if(state==='race')boost(1.4,.6,`HIP WHIP!<small>+${Math.round(1.4*3.6)} km/h</small>`);},0);
   P.air=false;P.smallHop=false;if(surfaceAt(P.s,P.d).off)P.settle=Math.max(P.settle,14);/* off the trail the rider soaks up the bumps */const err=Math.max(Math.abs(P.spinT-P.spin),Math.abs(P.flipT-P.flip)*1.0);
   if(P.airT<.15&&err<.75&&vp>-4){P.spin=P.spinT=P.flip=P.flipT=0;return;}   // a tiny skip over a crest: no fuss
   if(err>.75){const fl=Math.abs(P.flipT-P.flip)>.75;P.spin=P.spinT=P.flip=P.flipT=0;crash(fl?'Flip not finished!':'Under-rotated!');return;}
@@ -2203,9 +2201,7 @@ function physics(dt){
     const loose=clamp((1.3-mu0)/.8,0,1),aDist=(noise(gt*1.8,P.s*.05)+.5*noise(gt*4.1,7.3+P.s*.02))*(loose*16+S.rough*6)*Math.min(1,v/10);
     P.h+=(w+aDist/vv-k*v)*dt;
     aLat=v*w;P.aTire=aLat-aBank;
-  }else{P.h+=(-k*v*Math.cos(P.h))*dt;/* in the air you fly where the takeoff sent you */P.slide*=1-dt*3;P.sliding=false;
-    if(P.airT<.06&&!P.hipA){P.hipA=features.some(f=>f.hip&&P.s>f.s0-2&&P.s<f.s0+f.len+4);P.whip=0;}
-    if(P.hipA&&racing){const w=clamp(steer*.85*dt,-.4-P.whip,.4-P.whip);P.h+=w;P.whip+=w;}}   // hip whip
+  }else{P.h+=(-k*v*Math.cos(P.h))*dt;/* in the air you fly where the takeoff sent you */P.slide*=1-dt*3;P.sliding=false;}
   P.h=clamp(P.h,-1.1,1.1);P.aLat=aLat;
   // ---- forces along the trail (N)
   const rho=1.225*Math.exp(-(P.y+800)/8500);                          // thinner air up high
@@ -2535,7 +2531,7 @@ function update(dt){
   // sun shafts read as light only when you look towards the sun; with the sun behind you they'd converge on a strange point ahead (worst in portrait)
   if(SHAFT_M){camera.getWorldDirection(_cf);SHAFT_M.opacity=.16*smoothstep(-.3,.3,_cf.dot(sunDir));}
   const fov=(portrait?72:(camera.aspect>1.6?54:60))+clamp(P.v-8,0,28)*.4+fovPunch*.6;if(state==='race'&&!P.air)shake=Math.max(shake,smoothstep(27,38,P.v)*.1*(1+(P.rough||0)));
-  camera.fov+=(fov-camera.fov)*Math.min(1,dt*2.5);camera.updateProjectionMatrix();updStreaks(dt);
+  camera.fov+=(fov-camera.fov)*Math.min(1,dt*2.5);camera.updateProjectionMatrix();
   cullFar();
   {const tex=68/sun.shadow.mapSize.x,D=sunDir,R=_sR.set(0,1,0).cross(D).normalize(),U=_sU.copy(D).cross(R);_sP.set(px,py,pz);const u=Math.round(_sP.dot(R)/tex)*tex,v=Math.round(_sP.dot(U)/tex)*tex,w=_sP.dot(D);_sP.copy(R).multiplyScalar(u).addScaledVector(U,v).addScaledVector(D,w);sun.target.position.copy(_sP);sun.position.copy(_sP).addScaledVector(D,70);}
 
