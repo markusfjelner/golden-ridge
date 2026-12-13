@@ -334,7 +334,7 @@ body.trkR #puck .ta{display:none}body.trkR #puck.air.held .kn{animation:none}
     <div id="rHi" class="hi"></div>
     <div class="cc"><button id="againBtn" class="go">RIDE AGAIN</button>
     <div id="rBest" class="best"></div>
-    <button id="logBtn">copy run log</button>
+    <button id="logBtn">copy run log</button><button id="logFull" style="font-size:10px;opacity:.6;background:none;border:0;color:inherit;text-decoration:underline">full log</button>
     <textarea id="logBox" readonly></textarea></div>
   </div>
   <div id="rTL" class="tlx"></div>
@@ -1796,7 +1796,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v96',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v97',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -1887,6 +1887,16 @@ function logFinish(final,prevBest,pb,dnf){if(!LOG)return;if(LOG.x.cur){const c=L
   try{localStorage.setItem(LOGKEY,JSON.stringify(runs));}catch(e){}
   $('logBtn').textContent=`copy run log (${runs.length} run${runs.length>1?'s':''})`;$('logBox').style.display='none';
 }
+// short log (default): what a tuning round needs — about a tenth of the full log. The full log adds 50 m bins, every event and per-10 s perf traces.
+function logShort(){let runs=[];try{runs=JSON.parse(localStorage.getItem(LOGKEY)||'[]');}catch(e){}
+  const KEEP=/^(crash|crash_ctx|rescue|tcancel|float|cooked)$/;
+  return ['GOLDEN RIDGE SHORT LOG · build '+BUILD+' · '+runs.length+' runs (oldest first) · ask for the full log for 50 m bins and all events',
+  'corners: [start m, turn deg, type, entry km/h, slowest, exit, braking s, sliding s, offtrack s, crashed 0/1, boost charges] · key_events: crash [reason, km/h], crash_ctx [surface, air|ground, steer, brake, fatigue], float [km/h, held|coast] · splits: [zone, clock s, vs PB s]',
+  ...runs.map((r,i)=>{const p=r.perf||{};return 'RUN '+(i+1)+' '+JSON.stringify({build:r.build,at:r.at,time:r.time,pb:r.pb,prevBest:r.prevBest,crashes:r.crashes,avg_kmh:r.avg_kmh,top_kmh:r.top_kmh,
+    secs:r.secs,tricks:r.tricks,pump:r.pump&&{let_gos:r.pump.let_gos_on_rollers,timed:r.pump.timed_right,gain_kmh:r.pump.gain_kmh,floated:r.pump.floated,crests:r.pump.crests},
+    fatigue:r.fatigue,boost:r.boost&&{earned:r.boost.charges_earned,used:r.boost.used},touch:r.touch&&{cancels:r.touch.system_cancels,edge:r.touch.right_flicks_to_edge},
+    corners:r.corners,splits:r.splits,key_events:(r.events||[]).filter(e=>KEEP.test(e[0])),
+    perf:{fps:p.fps_avg,frame_p50_p95:p.frame_ms&&[p.frame_ms.p50,p.frame_ms.p95],zones:p.zone_frame_ms_p50_p95,res_s:p.res_time_s,load_s:p.load_s,landscape:p.device&&p.device.landscape}});})].join('\n');}
 function logText(){let runs=[];try{runs=JSON.parse(localStorage.getItem(LOGKEY)||'[]');}catch(e){}
   return ['GOLDEN RIDGE RUN LOG · build '+BUILD+' · '+runs.length+' runs (oldest first)',
   'bins = 50 m sections: [start m, time s, avg km/h, entry km/h, min km/h, max km/h, braking s, pushing s, sliding s, offtrack s, air s, crashed s, vs PB s (− = faster than PB at that time), avg frame ms, worst frame ms, avg fatigue, max fatigue]',
@@ -1896,9 +1906,10 @@ function logText(){let runs=[];try{runs=JSON.parse(localStorage.getItem(LOGKEY)|
   'events: [type, m, ...] crash:[reason, km/h] land:[g, air s, spins] boost:[kind, +km/h] heavy:[g, −km/h] hitch:[frame ms] res:[paint px tall] fps_cap:[30|off] pump:[+km/h, chain] near:[tree|rock, gap m, km/h] off:[excursion s, max m past the edge] crash_ctx:[surface, air|ground, steer, brake, fatigue] tcancel:[right thumb down|up, ms since right thumb down, right thumb dx, dy, air|just-landed|ground, left x, y] cooked · land:[g, air s, spins, flips, off] · splits: [zone, race clock s, vs PB s]',
   'COURSE '+JSON.stringify(courseInfo()),
   ...runs.map((r,i)=>'RUN '+(i+1)+' '+JSON.stringify(r))].join('\n');}
-$('logBtn').onclick=async()=>{const txt=logText(),b=$('logBtn'),label=b.textContent;
+const copyLog=async(full)=>{const txt=full?logText():logShort(),b=$('logBtn'),label=b.textContent;
   try{await navigator.clipboard.writeText(txt);b.textContent='copied ✓ – paste it to Claude';setTimeout(()=>b.textContent=label,2500);}
   catch(e){const box=$('logBox');box.style.display='block';box.value=txt;box.focus();box.select();b.textContent='select all & copy below';}};
+$('logBtn').onclick=()=>copyLog(false);$('logFull').onclick=()=>copyLog(true);
 let best=null,ghostData=null,rec=[],recT=0,resTimer=0;
 const GKEY=KEY+'.ghost.t91';   // new track layout (v91): best time and ghost start over
 try{localStorage.removeItem(KEY+'.ghost');}catch(e){}
