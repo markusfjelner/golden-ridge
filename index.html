@@ -203,7 +203,7 @@ h1{font-size:54px;margin:0;line-height:.95;letter-spacing:4px;font-weight:700;fo
 .how{background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:12px 16px;text-align:left;font-size:14px;line-height:1.5;margin-bottom:16px}
 .how b{color:#ffc04d}
 #menu{background:linear-gradient(180deg,rgba(14,8,2,.6),rgba(14,8,2,0) 32%,rgba(14,8,2,0) 55%,rgba(14,8,2,.72));align-items:stretch;justify-content:stretch;padding:max(18px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left))}
-body:has(#menu:not(.hidden)) #title,body:has(#results:not(.hidden)) #title{display:none}
+body:has(#menu:not(.hidden)) #title,body:has(#duel:not(.hidden)) #title,body:has(#results:not(.hidden)) #title{display:none}
 .mcard{width:100%;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
 .mt{text-align:left}.mt h1{font-size:46px;letter-spacing:5px}.mt .tag{margin:6px 0 0;opacity:.8}
 .mbot{display:flex;align-items:flex-end;justify-content:space-between;gap:22px}
@@ -266,6 +266,21 @@ body.trkR #puck .ta{display:none}body.trkR #puck.air.held .kn{animation:none}
   #stick{width:64px;height:64px}.gauge{height:52px}
   #warn{bottom:calc(env(safe-area-inset-bottom) + 22px)}
 }
+.go2{pointer-events:auto;border:1px solid rgba(255,226,170,.5);border-radius:999px;padding:12px 24px;font:900 14px/1 inherit;font-family:inherit;letter-spacing:1.5px;color:#fff3d8;background:rgba(30,18,8,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer}.go2:active{transform:scale(.96)}.go2[disabled]{opacity:.45}
+#duelBtn{margin-left:10px}#leaveBtn{padding:10px 16px;font-size:12px}
+#againBtn.call{animation:call 1s ease-in-out infinite}@keyframes call{50%{box-shadow:0 0 0 8px rgba(255,192,77,.25),0 8px 30px rgba(255,140,40,.8)}}
+body.duel .rcard .go{padding-left:24px;padding-right:24px;font-size:14px;letter-spacing:1px}
+#duel{z-index:12;background:radial-gradient(ellipse at 50% 45%,rgba(24,14,6,.72),rgba(18,10,4,.9))}
+#dBack{position:absolute;left:max(24px,env(safe-area-inset-left));top:max(22px,env(safe-area-inset-top));padding:10px 16px;font-size:12px}
+.dc{display:flex;align-items:center;justify-content:center;gap:48px;margin:auto}.dl{text-align:center;width:300px}.dl h1{font-size:28px;letter-spacing:3px;white-space:nowrap}.dl .tag{margin:12px 0 5px}
+.dg{display:flex;justify-content:center;gap:8px}.dg b{width:46px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 36px/1 var(--serif);font-variant-numeric:lining-nums;background:rgba(255,226,170,.08);border:1px solid rgba(255,226,170,.28);color:#ffd27a}
+.dg.in b{height:46px;font-size:28px;color:#fff}.dg.in b.f{border-color:#ffc04d}
+#dSay{margin-top:12px;min-height:36px;font-size:14px;line-height:1.3;font-weight:700;opacity:.92}#dSay.bad{color:#ffab9b}#dSay.good{color:#7dffa8}
+#dPad{display:grid;grid-template-columns:repeat(3,68px);gap:9px}#dPad button{pointer-events:auto;height:58px;border-radius:16px;border:1px solid rgba(255,226,170,.28);background:rgba(255,226,170,.1);color:#fff;font:700 25px/1 var(--serif);font-variant-numeric:lining-nums}#dPad button:active{background:#ffc04d;color:#1b1408}
+#duel.linked #dPad,#duel.linked #dBack{opacity:.25;pointer-events:none}
+@media (orientation:portrait){.dc{flex-direction:column;gap:18px}#duelBtn{margin:10px 0 0}}
+#tailer{position:fixed;bottom:-34px;left:50%;width:150px;height:68px;margin-left:-75px;z-index:3;pointer-events:none;opacity:0;transition:opacity .15s,left .15s;background:radial-gradient(ellipse at 50% 50%,rgba(255,84,60,.95),rgba(255,84,60,0) 70%)}
+#speedo.draft .sf{stroke:#8fe9ff;filter:drop-shadow(0 0 8px #5fd4ff)}#speed.draft{color:#8fe9ff}
 #flash{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,80,40,0) 40%,rgba(255,60,30,.55));opacity:0}
 </style>
 </head>
@@ -307,13 +322,13 @@ body.trkR #puck .ta{display:none}body.trkR #puck.air.held .kn{animation:none}
 <div id="hintR" class="zhint"><b>RIGHT THUMB</b>hold to absorb · let go to pump or pop<br>in the air: swipe ◀ ▶ = spin · swipe ▲ = flip</div>
 <div id="warn" class="hud"></div>
 <div id="fps" class="hud"></div>
-<div id="flash"></div>
+<div id="flash"></div><div id="tailer"></div>
 
 <div id="menu" class="overlay">
   <div class="mcard">
     <div class="mt"><h1>GOLDEN RIDGE</h1><div class="tag">Downhill MTB · 3.2 km to the lake</div></div>
     <div class="mbot">
-      <div class="mc"><button id="startBtn" class="go" disabled>BUILDING MOUNTAIN…</button><div id="bestMenu" class="best"></div></div>
+      <div class="mc"><button id="startBtn" class="go" disabled>BUILDING MOUNTAIN…</button><button id="duelBtn" class="go2" disabled>RACE A FRIEND</button><div id="bestMenu" class="best"></div></div>
       <div class="mh">
         <div><i>✋</i><span><b>Left thumb</b> steer · pull down to brake</span></div>
         <div><i>✊</i><span><b>Right thumb</b> hold PUSH · let go on crests · swipe in the air for tricks</span></div>
@@ -321,6 +336,17 @@ body.trkR #puck .ta{display:none}body.trkR #puck.air.held .kn{animation:none}
       </div>
     </div>
     <div id="ctrlHow" hidden></div><span id="trkHow" hidden></span>
+  </div>
+</div>
+
+<div id="duel" class="overlay hidden">
+  <button id="dBack" class="go2">‹ BACK</button>
+  <div class="dc">
+    <div class="dl"><h1>RACE A FRIEND</h1>
+      <div class="tag">Your code</div><div id="dMine" class="dg"></div>
+      <div class="tag">Friend's code</div><div id="dTheirs" class="dg in"></div>
+      <div id="dSay"></div></div>
+    <div id="dPad"></div>
   </div>
 </div>
 
@@ -332,7 +358,7 @@ body.trkR #puck .ta{display:none}body.trkR #puck.air.held .kn{animation:none}
     <svg id="rProf" viewBox="0 0 600 130" preserveAspectRatio="none"></svg>
     <div id="rSplits" class="splits"></div>
     <div id="rHi" class="hi"></div>
-    <div class="cc"><button id="againBtn" class="go">RIDE AGAIN</button>
+    <div class="cc"><button id="againBtn" class="go">RIDE AGAIN</button><button id="leaveBtn" class="go2" style="display:none">LEAVE</button>
     <div id="rBest" class="best"></div>
     <button id="logBtn">copy run log</button><button id="logFull" style="font-size:10px;opacity:.6;background:none;border:0;color:inherit;text-decoration:underline">full log</button>
     <textarea id="logBox" readonly></textarea></div>
@@ -340,10 +366,9 @@ body.trkR #puck .ta{display:none}body.trkR #puck.air.held .kn{animation:none}
   <div id="rTL" class="tlx"></div>
 </div>
 
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="./vendor/three/three.module.min.js">
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -1408,9 +1433,9 @@ const OUTLINE_M=new THREE.ShaderMaterial({uniforms:{px:{value:.7},res:{value:new
 function outline(root,skip){const list=[];root.traverse(o=>{if(o.isMesh&&!skip.has(o.material)&&!o.userData.ol)list.push(o);});
   for(const o of list){const m=new THREE.Mesh(o.geometry,OUTLINE_M);m.userData.ol=1;m.castShadow=false;m.receiveShadow=false;m.raycast=()=>{};o.add(m);}}
 const WGLOW={m:null,flash:0};
-function makeRider(isGhost){
+function makeRider(isGhost,isRival=false){
   const gm=new THREE.MeshBasicMaterial({color:'#8fe9ff',transparent:true,opacity:.38,depthWrite:false});
-  const det=!isGhost,cast=!isGhost;
+  const det=!isGhost&&!isRival,cast=!isGhost;
   const M=(o,phys)=>isGhost?gm:phys?new THREE.MeshPhysicalMaterial(o):new THREE.MeshStandardMaterial(o);
   const paint=M({map:det?frameTex():null,color:det?'#ffffff':'#ff4d1a',roughness:.32,metalness:.25,clearcoat:.35,clearcoatRoughness:.3},true),blk=M({color:'#1a1a1e',roughness:.55,metalness:.3}),
     rub=M({map:det?tyreTex():null,color:'#ffffff',roughness:.95}),alu=M({color:'#cfd2d8',roughness:.25,metalness:.95}),gold=M({color:'#e8b04a',roughness:.18,metalness:1}),
@@ -1418,6 +1443,8 @@ function makeRider(isGhost){
     pants=M({map:det?pantsTex():null,color:'#ffffff',roughness:.85}),pad=M({map:det?padTex():null,color:'#ffffff',roughness:.55}),glove=M({map:det?gloveTex():null,color:'#ffffff',roughness:.7}),
     shoe=M({map:det?shoeTex():null,color:'#ffffff',roughness:.8}),helm=M({map:det?helmTex():null,color:'#ffffff',roughness:.4,metalness:.05,clearcoat:.3,clearcoatRoughness:.3},true),
     lens=M({color:'#ff7a2a',metalness:.9,roughness:.08}),packM=M({map:det?packTex():null,color:'#ffffff',roughness:.8});
+  const rmats=[paint,blk,rub,alu,gold,coil,jersey,pants,pad,glove,shoe,helm,lens,packM];
+  if(isRival){for(const [m,c] of [[paint,'#f4efe2'],[rub,'#201e1c'],[jersey,'#d8261c'],[pants,'#23242e'],[pad,'#17181c'],[glove,'#d8261c'],[shoe,'#1c1c20'],[helm,'#f7f2e6'],[packM,'#7d1712'],[coil,'#d8261c'],[lens,'#3fc8ff']])m.color.set(c);for(const m of rmats){m.transparent=true;rimify(m);}}
   if(det)for(const m of [paint,blk,rub,alu,gold,coil,jersey,pants,pad,glove,shoe,helm,lens,packM])rimify(m);
   const bag=()=>new Map(),add=(b,mat,g)=>{if(!b.has(mat))b.set(mat,[]);b.get(mat).push(g.index?g.toNonIndexed():g);};
   const bake=(b,parent)=>{for(const [mat,gs] of b){const m=new THREE.Mesh(mergeGeometries(gs),mat);m.castShadow=cast;m.receiveShadow=det;parent.add(m);}};
@@ -1511,9 +1538,9 @@ function makeRider(isGhost){
       g.fillStyle='#bff4ff';g.font='900 30px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('PB 👻',64,33);},false),depthWrite:false,toneMapped:false,transparent:true}));
     tag.position.set(0,2.3,0);tag.scale.set(1.2,.6,1);group.add(tag);gtag=tag;}
   if(det)outline(group,new Set([alu,gold,coil,lens,blk,rub]));
-  if(det&&!isGhost){WGLOW.m=new THREE.MeshBasicMaterial({color:'#ffc24a',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+  if(det){WGLOW.m=new THREE.MeshBasicMaterial({color:'#ffc24a',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
     for(const w of wheels){const gl=new THREE.Mesh(new THREE.TorusGeometry(.335,.09,8,40).rotateY(Math.PI/2),WGLOW.m);gl.userData.ol=1;gl.renderOrder=2;w.add(gl);}}
-  scene.add(group);const R={group,inner,wheels,torso,head,crank,pedals,piv,steerG,grip,legs,arms,bb,tag:gtag,mat:gm};animRider(R,0,0,0,0,0,0);return R;
+  scene.add(group);const R={group,inner,wheels,torso,head,crank,pedals,piv,steerG,grip,legs,arms,bb,tag:gtag,mat:gm,mats:rmats};animRider(R,0,0,0,0,0,0);return R;
 }
 const _h=new THREE.Vector3(),_k=new THREE.Vector3(),_f=new THREE.Vector3(),_s2=new THREE.Vector3(),_g=new THREE.Vector3(),_pole=new THREE.Vector3();
 function animRider(R,crankA,steerA,ty,tz,chest,look){
@@ -1788,6 +1815,8 @@ function blip(f,dur,type='sine',vol=.15,slide=1){if(!actx)return;try{const t=act
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur);}catch(e){}}
 
 // ================= state =================
+const MP={on:false,live:false,conn:null,peer:null,dr:0};let rival=null;
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});   // offline play
 const P={};let state='loading',clock=0,count=0,lastCount=0,tricks=0,carves=0,crashes=0;
 let CTRL='stick',TRK='R';   // right-thumb swipe tricks (the left-thumb variant lost the A/B)document.body.classList.toggle('trkR',TRK==='R');
 let lineT=0,lineX0=0,lineD0=0,tiltOK=false,tiltN=null,tiltRoll=0,tiltT0=0;
@@ -1796,10 +1825,10 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v97',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v98',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
-function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
+function checkUpdate(){if(MP.on||!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
   if(v&&v!==BUILD&&(state==='menu'||state==='loading'||state==='finished')){let k='';try{k=sessionStorage.getItem('gr.upd')||'';}catch(e){}if(k===v)return;try{sessionStorage.setItem('gr.upd',v);}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v));}}).catch(()=>{});}catch(e){}}
 setTimeout(checkUpdate,1500);addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();});
 const r1=x=>Math.round(x*10)/10,r2=x=>Math.round(x*100)/100;
@@ -1880,7 +1909,7 @@ function logFinish(final,prevBest,pb,dnf){if(!LOG)return;if(LOG.x.cur){const c=L
     tricks:{swipes:X.tr.att,landed:X.tr.landed,types:X.tr.types},boost:{charges_earned:X.bo.earned,used:X.bo.used,unused_at_end:P.charges,carve_wasted_full:r2(X.bo.wasted)},
     offroad:{excursions:X.off.n,longest_s:r1(X.off.longest),natural_jumps:X.off.jumps},
     moments:{near_misses:X.mom.near,longest_air_s:X.mom.maxAir,top_kmh_at_m:X.mom.topAt,longest_clean_streak_s:r1(X.mom.flowMax)},
-    corners:X.corners,
+    corners:X.corners,duel:X.mp,
     perf:perfSummary(),splits:LOG.splits,events:LOG.ev,bins};LOG.lastRun=run;
   let runs=[];try{runs=JSON.parse(localStorage.getItem(LOGKEY)||'[]');}catch(e){}
   runs.push(run);while(runs.length>MAXRUNS)runs.shift();
@@ -1891,11 +1920,11 @@ function logFinish(final,prevBest,pb,dnf){if(!LOG)return;if(LOG.x.cur){const c=L
 function logShort(){let runs=[];try{runs=JSON.parse(localStorage.getItem(LOGKEY)||'[]');}catch(e){}
   const KEEP=/^(crash|crash_ctx|rescue|tcancel|float|cooked)$/;
   return ['GOLDEN RIDGE SHORT LOG · build '+BUILD+' · '+runs.length+' runs (oldest first) · ask for the full log for 50 m bins and all events',
-  'corners: [start m, turn deg, type, entry km/h, slowest, exit, braking s, sliding s, offtrack s, crashed 0/1, boost charges] · key_events: crash [reason, km/h], crash_ctx [surface, air|ground, steer, brake, fatigue], float [km/h, held|coast] · splits: [zone, clock s, vs PB s]',
+  'corners: [start m, turn deg, type, entry km/h, slowest, exit, braking s, sliding s, offtrack s, crashed 0/1, boost charges] · key_events: crash [reason, km/h], crash_ctx [surface, air|ground, steer, brake, fatigue], float [km/h, held|coast] · splits: [zone, clock s, vs PB s] · duel: rival = friend\'s time if already in, draft_s in their wake, draft_gain_kmh, leads = lead changes, rtt ms, felt = bumps only the friend\'s phone saw, bumps [m, side|wheel|felt, shove m/s (+right), km/h]',
   ...runs.map((r,i)=>{const p=r.perf||{};return 'RUN '+(i+1)+' '+JSON.stringify({build:r.build,at:r.at,time:r.time,pb:r.pb,prevBest:r.prevBest,crashes:r.crashes,avg_kmh:r.avg_kmh,top_kmh:r.top_kmh,
     secs:r.secs,tricks:r.tricks,pump:r.pump&&{let_gos:r.pump.let_gos_on_rollers,timed:r.pump.timed_right,gain_kmh:r.pump.gain_kmh,floated:r.pump.floated,crests:r.pump.crests},
     fatigue:r.fatigue,boost:r.boost&&{earned:r.boost.charges_earned,used:r.boost.used},touch:r.touch&&{cancels:r.touch.system_cancels,edge:r.touch.right_flicks_to_edge},
-    corners:r.corners,splits:r.splits,key_events:(r.events||[]).filter(e=>KEEP.test(e[0])),
+    corners:r.corners,duel:r.duel,splits:r.splits,key_events:(r.events||[]).filter(e=>KEEP.test(e[0])),
     perf:{fps:p.fps_avg,frame_p50_p95:p.frame_ms&&[p.frame_ms.p50,p.frame_ms.p95],zones:p.zone_frame_ms_p50_p95,res_s:p.res_time_s,load_s:p.load_s,landscape:p.device&&p.device.landscape}});})].join('\n');}
 function logText(){let runs=[];try{runs=JSON.parse(localStorage.getItem(LOGKEY)||'[]');}catch(e){}
   return ['GOLDEN RIDGE RUN LOG · build '+BUILD+' · '+runs.length+' runs (oldest first)',
@@ -2172,7 +2201,180 @@ addEventListener('contextmenu',e=>e.preventDefault());
 $('startBtn').onclick=()=>{if(CTRL==='tilt')askTilt();tiltN=null;initAudio();actx&&actx.resume&&actx.resume();$('menu').classList.add('hidden');resetRace();};
 for(const b of document.querySelectorAll('#ctrlPick button'))b.onclick=e=>{e.stopPropagation();TRK=b.dataset.t;try{localStorage.setItem('goldenRidge.trk',TRK);}catch(_){}setCtrlUI();};
 setCtrlUI();
-$('againBtn').onclick=()=>{tiltN=null;$('results').classList.add('hidden');resetRace();};
+$('againBtn').onclick=()=>{if(MP.live&&MP.conn){if(!MP.me){MP.me=true;mpSend({k:'again'});mpButtons();mpTry();}return;}if(MP.live){mpLeave();$('menu').classList.add('hidden');}tiltN=null;$('results').classList.add('hidden');resetRace();};
+
+// ================= two-rider race =================
+// Phone to phone over WebRTC (PeerJS only introduces the phones). Each phone simulates its own rider and predicts the
+// other one to "now" from a shared race clock, so what you bump into is where they are, not where they were.
+// MP.live = this run is a duel (stays true if the friend drops out, so the clock stays honest). MP.conn = friend connected.
+const NET_ID='golden-ridge-v1-',PEER_OPTS={};
+const mpNow=()=>performance.now(),mpT=()=>(mpNow()-MP.goAt)/1000;
+const mpSend=m=>{try{if(MP.conn&&MP.conn.open)MP.conn.send(m);}catch(e){}};
+function mpSay(t,cls=''){const e=$('dSay');e.textContent=t;e.className=cls;}
+function mpLib(){return self.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no();};document.head.appendChild(s);});}
+function mpDigits(el,str){el.innerHTML='';for(let i=0;i<4;i++){const b=document.createElement('b');b.textContent=str[i]||'';b.className=str[i]?'f':'';el.appendChild(b);}}
+async function mpOpen(){
+  $('menu').classList.add('hidden');$('duel').classList.remove('hidden');$('duel').classList.remove('linked');MP.on=true;MP.typed='';MP.code='';mpDigits($('dMine'),'');mpDigits($('dTheirs'),'');mpSay('Getting your code…');
+  try{MP.lock=await navigator.wakeLock.request('screen');}catch(e){}
+  try{await mpLib();}catch(e){mpSay('No connection. Racing a friend needs internet; riding solo doesn’t.','bad');return;}
+  if(MP.on&&!MP.peer)mpHost(0);
+}
+function mpHost(tries){
+  const code=String(1000+Math.floor(Math.random()*9000)),peer=MP.peer=new Peer(NET_ID+code,PEER_OPTS);
+  peer.on('open',()=>{if(MP.peer!==peer)return;MP.code=code;mpDigits($('dMine'),code);mpSay('Tell your friend your code, or type theirs');if(MP.typed.length===4)mpJoin();});
+  peer.on('connection',c=>{if(MP.peer!==peer)return;
+    // both typed each other's code at once: keep the link opened by the lower code, on both phones
+    if(MP.conn||(MP.out&&c.peer===MP.out.peer&&code<MP.typed)){c.on('open',()=>c.close());return;}
+    if(MP.out){MP.out.dead=true;MP.out.close();MP.out=null;clearTimeout(MP.joinT);}
+    c.on('open',()=>mpLinked(c,true));});
+  peer.on('disconnected',()=>{if(MP.peer===peer&&!MP.conn&&MP.on&&!peer.destroyed)setTimeout(()=>{if(MP.peer===peer&&!MP.conn&&peer.disconnected&&!peer.destroyed)try{peer.reconnect();}catch(e){}},1200);});
+  peer.on('error',e=>{if(MP.peer!==peer||MP.conn)return;
+    if(e.type==='unavailable-id'&&tries<6){MP.peer=null;peer.destroy();mpHost(tries+1);return;}
+    if(e.type==='peer-unavailable'){mpJoinFail('No rider with that code');return;}
+    if(e.type==='webrtc'||e.type==='browser-incompatible'){mpJoinFail('This phone could not connect');return;}
+    if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed')mpSay('Can’t reach the meeting point. Check your internet.','bad');});
+}
+function mpJoinFail(t){clearTimeout(MP.joinT);if(MP.out){MP.out.dead=true;try{MP.out.close();}catch(e){}MP.out=null;}MP.typed='';mpDigits($('dTheirs'),'');mpSay(t,'bad');}
+function mpJoin(){
+  if(!MP.peer||!MP.code||MP.conn)return;   // our own code isn't ready yet: 'open' tries again
+  if(MP.typed===MP.code){mpJoinFail('That’s your own code');return;}
+  mpSay('Connecting…');const c=MP.out=MP.peer.connect(NET_ID+MP.typed,{reliable:true,serialization:'json'});
+  c.on('open',()=>{if(!c.dead)mpLinked(c,false);});
+  MP.joinT=setTimeout(()=>{if(!MP.conn)mpJoinFail('No answer. Are both phones on the same Wi-Fi?');},12000);
+}
+function mpKey(k){if(MP.conn)return;if(k==='del')MP.typed=MP.typed.slice(0,-1);else if(MP.typed.length<4)MP.typed+=k;else return;mpDigits($('dTheirs'),MP.typed);if(MP.typed.length===4)mpJoin();}
+function mpLinked(c,host){
+  if(MP.conn){if(MP.conn!==c)c.close();return;}
+  clearTimeout(MP.joinT);MP.conn=c;MP.out=null;MP.host=host;MP.off=0;MP.rtt=1e9;MP.pongs=0;MP.synced=false;MP.me=MP.fr=false;MP.score=[0,0];MP.heard=mpNow();
+  c.on('data',m=>{if(MP.conn===c)mpMsg(m);});c.on('close',()=>{if(MP.conn===c)mpLost();});
+  // positions go on their own channel that never waits for lost packets: late news about a bike is useless
+  MP.fast=null;try{const f=c.peerConnection.createDataChannel('ride',{negotiated:true,id:77,ordered:false,maxRetransmits:0});f.binaryType='arraybuffer';f.onmessage=e=>{if(MP.conn===c)mpState(new Float32Array(e.data));};MP.fast=f;}catch(e){}
+  $('duel').classList.add('linked');mpSay('Connected. Get to the gate!','good');if(navigator.vibrate)try{navigator.vibrate([20,40,20]);}catch(e){}
+  if(!rival){rival=makeRider(false,true);rival.group.visible=false;}
+  mpSend({k:'hello',b:BUILD});MP.pingN=0;clearInterval(MP.pinger);MP.pinger=setInterval(mpPing,70);
+}
+function mpPing(){MP.pingN++;
+  if(MP.pingN<=12||MP.pingN%14===0)mpSend({k:'ping',t:mpNow()});
+  if(MP.conn&&MP.pingN>90&&mpNow()-MP.heard>7000)mpLost();}
+function mpMsg(m){if(!m||typeof m!=='object')return;MP.heard=mpNow();const now=MP.heard;
+  if(m.k==='ping')mpSend({k:'pong',t:m.t,u:now});
+  else if(m.k==='pong'){const r=now-m.t;if(r<MP.rtt){MP.rtt=r;MP.off=m.u+r/2-now;}   // the quickest round trip gives the truest clock
+    if(++MP.pongs===8){MP.synced=true;mpSend({k:'synced'});mpTry();}}
+  else if(m.k==='hello'){if(m.b!==BUILD){MP.bad=true;mpSay('Your phones have different versions. Close and reopen the game on both.','bad');}}
+  else if(m.k==='synced'){MP.frSynced=true;mpTry();}
+  else if(m.k==='again'){MP.fr=true;mpButtons();mpTry();}
+  else if(m.k==='start'&&typeof m.at==='number')mpStart(m.at-MP.off);
+  else if(m.k==='bump'){if(MP.live&&typeof m.j==='number')mpShove(clamp(m.j,-3.5,3.5),clamp(+m.v||0,-4,3),'felt');}
+  else if(m.k==='fin'&&typeof m.t==='number'){MP.rvT=m.t;mpVerdict();}
+  else if(m.k==='s'&&Array.isArray(m.a))mpState(m.a);
+  else if(m.k==='bye')mpLost();}
+// only the host starts races: the first one as soon as both clocks agree, the next ones when both have asked for a rematch
+function mpTry(){if(!MP.host||!MP.conn||MP.bad||!MP.synced||!MP.frSynced)return;if(MP.raced&&!(MP.me&&MP.fr))return;
+  MP.me=MP.fr=false;const go=mpNow()+5600+900;mpSend({k:'start',at:go});mpStart(go);}
+function mpStart(goAt){
+  MP.raced=true;MP.me=MP.fr=false;MP.live=true;MP.goAt=goAt;MP.myT=MP.rvT=null;MP.scored=false;MP.last=null;MP.hist=[];MP.err=null;MP.dr=0;MP.bumpT=0;MP.lead=0;MP.ride=null;MP.sentT=0;
+  if(MP.solo===undefined)MP.solo=ghostData;ghostData=null;
+  clearTimeout(MP.startT);MP.startT=setTimeout(()=>{$('duel').classList.add('hidden');$('results').classList.add('hidden');$('menu').classList.add('hidden');resetRace();P.d=MP.host?-1.15:1.15;P.y=surfaceY(P.s,P.d);LOG.x.mp={draft_s:0,draft_gain:0,bumps:[],felt:0,leads:0,rtt:Math.round(MP.rtt)};},Math.max(0,goAt-5600-mpNow()));
+}
+function mpLost(){const c=MP.conn;if(!c)return;MP.conn=null;try{c.close();}catch(e){}clearInterval(MP.pinger);MP.gone=true;
+  if(!MP.live||!$('duel').classList.contains('hidden')){clearTimeout(MP.startT);if(MP.live&&state==='menu'){MP.live=false;ghostData=MP.solo===undefined?ghostData:MP.solo;MP.solo=undefined;}
+    $('duel').classList.remove('linked');mpDrop();MP.on=false;$('duel').classList.add('hidden');mpOpen().then(()=>{if(MP.on)mpSay('Your friend dropped off. Connect again?','bad');});return;}
+  mpVerdict();mpButtons();}
+function mpDrop(){MP.conn=null;MP.fast=null;clearInterval(MP.pinger);clearTimeout(MP.joinT);clearTimeout(MP.startT);MP.out=null;const p=MP.peer;MP.peer=null;if(p)try{p.destroy();}catch(e){}
+  MP.synced=MP.frSynced=MP.raced=MP.bad=MP.gone=MP.me=MP.fr=false;try{MP.lock&&MP.lock.release();}catch(e){}MP.lock=null;}
+function mpLeave(){mpSend({k:'bye'});const c=MP.conn;MP.conn=null;setTimeout(()=>{try{c&&c.close();}catch(e){}},150);const p=MP.peer;MP.peer=null;setTimeout(()=>{try{p&&p.destroy();}catch(e){}},300);mpDrop();
+  MP.on=MP.live=false;if(MP.solo!==undefined){ghostData=MP.solo;MP.solo=undefined;}if(rival)rival.group.visible=false;
+  clearTimeout(resTimer);replayStop();$('duel').classList.add('hidden');$('results').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('playing','duel');ghost.group.visible=false;state='menu';mpButtons();}
+function mpButtons(){const a=$('againBtn'),d=MP.live;document.body.classList.toggle('duel',d);
+  $('leaveBtn').style.display=d?'':'none';a.classList.toggle('call',d&&!!MP.conn&&MP.fr&&!MP.me);
+  a.textContent=!d||!MP.conn?'RIDE AGAIN':MP.me?'WAITING FOR FRIEND…':MP.fr?'FRIEND IS READY · REMATCH':'REMATCH';}
+function mpVerdict(){if(!MP.live||MP.myT===null)return;const el=$('rPB'),dc=$('rDelta');dc.style.display='none';
+  if(MP.rvT===null){el.textContent=MP.conn?'🏁 FIRST TO THE LAKE · FRIEND STILL RIDING':'YOUR FRIEND DROPPED OUT';return;}
+  const m=MP.rvT-MP.myT,win=m>=0;if(!MP.scored){MP.scored=true;MP.score[win?0:1]++;}
+  el.textContent=(win?'🏆 YOU WIN':'BEATEN TO THE LAKE')+` · ${MP.score[0]}–${MP.score[1]}`;
+  dc.textContent=fmtD(-m);dc.className='dchip '+(win?'up':'dn');dc.style.display='';$('rBest').textContent=`Friend ${fmt(MP.rvT)}`;}
+function mpFinish(final){MP.myT=final;mpSend({k:'fin',t:final});
+  if(LOG){LOG.x.mp.rival=MP.rvT===null?null:r2(MP.rvT);LOG.x.mp.draft_s=r1(LOG.x.mp.draft_s);LOG.x.mp.draft_gain_kmh=r1(LOG.x.mp.draft_gain*3.6);delete LOG.x.mp.draft_gain;}}
+
+// ---- what we tell the other phone, ~30 times a second
+const MPF={air:1,crash:2,inv:4,boost:8,pedal:16,tuck:32,done:64};
+function mpTell(){const f=MP.fast,now=mpNow();if(!MP.conn||now-MP.sentT<30)return;
+  const fl=(P.air?MPF.air:0)|(state==='crash'?MPF.crash:0)|(P.inv>0?MPF.inv:0)|(P.boostT>0?MPF.boost:0)|(P.pedal?MPF.pedal:0)|(P.tuck?MPF.tuck:0)|(state==='finished'?MPF.done:0);
+  const a=new Float32Array([mpT(),P.s,P.d,P.y,P.h,P.pitch,P.roll,P.yaw,P.cz,P.cx,P.lift-P.susp*.45,P.v,P.vy,steer,fl]);
+  if(f&&f.readyState==='open'){if(f.bufferedAmount<600){MP.sentT=now;try{f.send(a);}catch(e){}}}else if(now-MP.sentT>60){MP.sentT=now;mpSend({k:'s',a:[...a]});}}
+function mpGuess(k,T){const g=clamp(T-k[0],0,.4),v=k[14]&MPF.crash?k[11]*.5:k[11],s=clamp(k[1]+v*Math.cos(k[4])*g,0,L-3),d=k[2]+k[11]*Math.sin(k[4])*g,gy=groundAt(s,d);
+  return [s,d,k[14]&MPF.air?Math.max(gy,k[3]+k[12]*g-.5*G0*g*g):gy];}
+function mpState(a){if(!MP.live||a.length<15)return;for(let i=0;i<15;i++)if(!Number.isFinite(a[i]))return;MP.heard=mpNow();
+  if(MP.last&&a[0]<=MP.last[0])return;if(a[0]>mpT()+1||a[0]<-9)return;   // late, or from the previous race
+  const old=MP.ride;MP.last=a;if(a[0]>=0)MP.hist.push(a);
+  if(old){const g=mpGuess(a,mpT());MP.err=Math.abs(old.s-g[0])<9?[old.s-g[0],old.d-g[1],old.y-g[2]]:[0,0,0];}}
+// ---- each frame: where is the other rider, am I in their wake, did we touch
+function mpStep(dt){
+  mpTell();const k=MP.last,T=mpT();MP.near=0;
+  if(!k||RP.on){MP.dr=0;return;}
+  const age=T-k[0],[gs,gd,gy]=mpGuess(k,T),fade=Math.exp(-dt*11),e=MP.err||(MP.err=[0,0,0]);for(let i=0;i<3;i++)e[i]*=fade;
+  const r=MP.ride||(MP.ride={pitch:k[5],roll:k[6],yaw:k[7],h:k[4],cz:0,cx:0,lift:0,steer:0,op:0,crank:0});
+  r.s=gs+e[0];r.d=gd+e[1];r.y=gy+e[2];r.v=k[11];r.fl=k[14];r.age=age;const q=1-Math.exp(-dt*22);
+  for(const [n,i] of [['h',4],['pitch',5],['roll',6],['yaw',7],['cz',8]])r[n]+=angDiff(k[i],r[n])*q;for(const [n,i] of [['cx',9],['lift',10],['steer',13]])r[n]+=(k[i]-r[n])*q;
+  const ds=r.s-P.s,dd=P.d-r.d,racing=state==='race',here=age<1.2&&!!MP.conn;
+  // slipstream: a hole in the air behind the rider ahead. Longer the faster you both go; drag itself grows with v², so it pays most at speed.
+  const reach=8+.4*Math.max(P.v,r.v),wake=racing&&here&&!(r.fl&MPF.crash)&&ds>1.2&&Math.abs(P.y-r.y)<3.5+ds*.35?(1-smoothstep(reach*.35,reach,ds))*(1-smoothstep(.7,1.7+ds*.035,Math.abs(dd))):0;
+  MP.dr+=(wake-MP.dr)*Math.min(1,dt*(wake>MP.dr?3.5:5));if(MP.dr<.01)MP.dr=0;
+  if(LOG&&LOG.x.mp&&racing){if(MP.dr>.3)LOG.x.mp.draft_s+=dt;const ld=Math.sign(ds);if(Math.abs(ds)>1.5&&ld!==MP.lead){if(MP.lead)LOG.x.mp.leads++;MP.lead=ld;}}
+  // contact
+  MP.bumpT=Math.max(0,MP.bumpT-dt);
+  const open=(fl,s)=>!(fl&(MPF.air|MPF.crash|MPF.inv|MPF.done))&&!onBridge(s);
+  if(racing&&here&&age<.35&&T>1.5&&!P.air&&P.inv<=0&&!lipAhead()&&open(r.fl,r.s)&&!onBridge(P.s)&&Math.abs(ds)<1.75&&Math.abs(dd)<.78){
+    const side=Math.abs(dd)>.04?Math.sign(dd):(MP.host?-1:1),mine=-P.v*Math.sin(P.h)*side,theirs=r.v*Math.sin(r.h)*side,close=Math.max(0,mine+theirs);
+    P.d+=side*Math.min((.78-Math.abs(dd))*.5,dt*2.4);   // shoulders don't overlap: ease apart
+    if(MP.bumpT<=0){MP.bumpT=.4;
+      const nose=Math.abs(ds)>1.05&&Math.abs(dd)<.5;let j,v=0,jr,vr=0;
+      if(nose){const rel=ds>0?P.v-r.v:r.v-P.v,c=Math.max(0,rel),hit=Math.min(4,.5+.55*c),push=Math.min(2.5,.3+.4*c);j=side*.45;jr=-side*.45;if(ds>0){v=-hit;vr=push;}else{v=push;vr=-hit;}}   // wheel to wheel: the one behind pays, the one ahead gets the shove
+      else{const drive=mine>=theirs;j=side*Math.min(3.2,.8+close*(drive?.55:1.05));jr=-side*Math.min(3.2,.8+close*(drive?1.05:.55));}   // shoulder to shoulder: whoever leans in moves less
+      mpShove(j,v,nose?'wheel':'side');mpSend({k:'bump',j:r2(jr),v:r2(vr)});}}
+}
+// a shove turns into sideways speed: you have to steer out of it yourself
+function mpShove(j,v,kind){if(state!=='race'||P.air||P.inv>0)return;if(kind==='felt'){if(MP.feltT&&mpNow()-MP.feltT<350)return;if(LOG&&LOG.x.mp)LOG.x.mp.felt++;MP.bumpT=.4;}
+  MP.feltT=mpNow();P.h+=clamp(j/Math.max(P.v,7),-.2,.2);P.v=Math.max(2,P.v+v);P.suspV-=.7;P.twitch=.25;const hard=clamp(Math.abs(j)/3+Math.abs(v)*.12,.25,1);
+  shake=Math.max(shake,.3+.5*hard);MP.hit=hard;P.lean+=Math.sign(j)*.22*hard;
+  const t=sampleTrack(P.s),sd=-Math.sign(j)*.4,x=t.x+t.rx*(P.d+sd),z=t.z+t.rz*(P.d+sd);
+  for(let i=0;i<10+14*hard;i++){const a=Math.random()*6.283,w=1+Math.random()*2.6*hard;spawn(x,P.y+.35+Math.random()*.6,z,Math.cos(a)*w+t.fx*P.v*.6,.8+Math.random()*2,Math.sin(a)*w+t.fz*P.v*.6,.4+Math.random()*.35,.16+Math.random()*.16,.86,.72,.5,.6);}
+  if(navigator.vibrate)try{navigator.vibrate(Math.round(20+40*hard));}catch(e){}blip(90,.12,'square',.08,.6);
+  logEv('bump',kind,r1(j),r1(v*3.6));if(LOG&&LOG.x.mp&&LOG.x.mp.bumps.length<40)LOG.x.mp.bumps.push([Math.round(P.s),kind,r1(j),r1(v*3.6)]);}
+const mpAt=(l,s,ks,kt)=>{let lo=0,hi=l.length-1;if(hi<1||s<=ks(l[0]))return null;if(s>=ks(l[hi]))return kt(l[hi],hi);while(hi-lo>1){const m=(lo+hi)>>1;if(ks(l[m])<s)lo=m;else hi=m;}const a=ks(l[lo]),b=ks(l[hi]);return lerp(kt(l[lo],lo),kt(l[hi],hi),b>a?(s-a)/(b-a):0);};
+function mpMyTimeAt(s){let lo=0,hi=rec.length/STRIDE-1;if(hi<1)return null;while(hi-lo>1){const m=(lo+hi)>>1;if(rec[m*STRIDE]<s)lo=m;else hi=m;}const a=rec[lo*STRIDE],b=rec[hi*STRIDE];return (lo+(b>a?clamp((s-a)/(b-a),0,1):0))/HZ;}
+function mpDraw(dt){if(!rival)return;const G=rival.group;
+  if(!MP.live||state==='menu'||state==='loading'){G.visible=false;return;}
+  if(RP.on){const H=MP.hist,n=H.length;if(n<20){G.visible=false;return;}   // the time-lapse replays both of you
+    let lo=0,hi=n-1;const t=Math.min(RP.t,H[n-1][0]);while(hi-lo>1){const m=(lo+hi)>>1;if(H[m][0]<t)lo=m;else hi=m;}const a=H[lo],b=H[hi],u=clamp((t-a[0])/Math.max(.001,b[0]-a[0]),0,1),v=i=>lerp(a[i],b[i],u),w=i=>a[i]+angDiff(b[i],a[i])*u;
+    G.visible=true;mpFade(1);poseRider(rival,v(1),v(2),v(3),w(4),w(5),w(6),w(7),w(8),v(9),v(10));return;}
+  const r=MP.ride;if(!r){const s=4,d=MP.host?1.15:-1.15;G.visible=state==='countdown';mpFade(1);poseRider(rival,s,d,surfaceY(s,d),0,-Math.atan(sampleTrack(s).g),0,0,0,0,0);return;}
+  const ds=r.s-P.s,gone=!MP.conn||r.age>1.5;
+  // never let them hide the trail: see-through while they overlap you or sit between you and the camera
+  let op=gone?0:1;if(!gone&&state!=='countdown'){const lat=Math.abs(r.d-P.d);if(ds<-.9)op=lerp(.22,1,smoothstep(1.4,3.2,lat));else if(lat<.6&&ds<1.1)op=.5;}
+  if((r.fl&MPF.inv)&&Math.floor(gt*14)%2===0)op*=.35;
+  r.op+=(op-r.op)*Math.min(1,dt*7);G.visible=r.op>.03&&ds>-40;if(!G.visible)return;mpFade(r.op);
+  poseRider(rival,r.s,r.d,r.y,r.h,r.pitch,r.roll,r.yaw,r.cz,r.cx,r.lift);
+  for(const w of rival.wheels)w.rotation.x+=r.v*dt/.38;if(r.fl&MPF.pedal)r.crank+=dt*(7+Math.min(5,r.v*.25));const tq=r.fl&MPF.tuck?1:0;r.tq=(r.tq||0)+(tq-(r.tq||0))*Math.min(1,dt*5);
+  animRider(rival,r.crank,-r.steer*(.05+.3/(1+r.v*.2)),(r.fl&MPF.air?.06:0)-r.tq*.11,r.tq*.05,.12+r.tq*.3,0);
+  if(Math.abs(ds)<45&&!(r.fl&(MPF.air|MPF.done))&&r.v>4){const g=G.position,t=sampleTrack(r.s);
+    if(Math.random()<dt*(10+r.v))spawn(g.x-t.fx*.7+(Math.random()-.5)*.3,r.y+.08,g.z-t.fz*.7+(Math.random()-.5)*.3,-t.fx*r.v*.1,Math.random()*.9,-t.fz*r.v*.1,.7+Math.random()*.5,.3+Math.random()*.3,.82,.7,.54,.16);
+    if(r.fl&MPF.boost)spawn(g.x-t.fx*.9,r.y+.5+Math.random()*.6,g.z-t.fz*.9,-t.fx*3,Math.random()*1.5,-t.fz*3,.35,.18+Math.random()*.15,1,.55+Math.random()*.35,.15,.55,1);
+    // the wake: leaves and dust tumble along in the still air behind them while you sit in it
+    if(MP.dr>.25&&Math.random()<dt*26*MP.dr){const u=Math.random()*Math.max(2,ds-1),a=Math.random()*6.283,c=sampleTrack(P.s+u+1),dl=lerp(P.d,r.d,u/Math.max(2,ds));spawn(c.x+c.rx*(dl+Math.cos(a)*.75),P.y+.8+Math.sin(a)*.6,c.z+c.rz*(dl+Math.cos(a)*.75),c.fx*P.v*.82-c.rx*Math.sin(a)*1.6,Math.cos(a)*1.4,c.fz*P.v*.82-c.rz*Math.sin(a)*1.6,.55+Math.random()*.4,.09+Math.random()*.07,.98,.86,.55,.6,0);}}}
+function mpFade(o){for(const m of rival.mats){m.opacity=o;m.depthWrite=o>.6;}}
+function mpHud(){   // gap in seconds, same pill as the ghost; a soft light at the bottom edge when someone sits on your wheel
+  const r=MP.ride,el=$('delta'),tl=$('tailer');let on=0;
+  if(r&&MP.conn&&(state==='race'||state==='crash')&&clock>2){const T=clock,ahead=r.s>P.s,x=ahead?mpAt(MP.hist,P.s,a=>a[1],a=>a[0]):mpMyTimeAt(r.s);
+    if(x!==null&&Math.abs(r.s-P.s)>.8){const g=ahead?Math.max(0,T-x):-Math.max(0,T-x);el.style.display='block';el.textContent=fmtD(g);el.className='pill '+(g<=0?'ahead':'behind');}
+    const ds=P.s-r.s;if(ds>.5&&ds<14&&!(r.fl&MPF.crash)){on=1-ds/14;tl.style.left=(50+clamp((r.d-P.d)*13,-38,38)).toFixed(0)+'%';}}
+  else if(!MP.conn)el.style.display='none';
+  const o=(on*.9).toFixed(1);if(o!==MP._o){MP._o=o;tl.style.opacity=o;}
+  const w=MP.dr>.35;if(w!==MP._w){MP._w=w;$('speedo').classList.toggle('draft',w);$('speed').classList.toggle('draft',w);}}
+$('duelBtn').onclick=()=>{tiltN=null;initAudio();mpOpen();};$('dBack').onclick=mpLeave;$('leaveBtn').onclick=mpLeave;
+for(const k of ['1','2','3','4','5','6','7','8','9','','0','del']){const b=document.createElement('button');b.textContent=k==='del'?'⌫':k;if(k)b.onpointerdown=e=>{e.preventDefault();mpKey(k);};else b.style.visibility='hidden';$('dPad').appendChild(b);}
+addEventListener('keydown',e=>{if($('duel').classList.contains('hidden'))return;if(/^[0-9]$/.test(e.key))mpKey(e.key);else if(e.key==='Backspace')mpKey('del');});
+addEventListener('pagehide',()=>mpSend({k:'bye'}));
 
 // ================= ghost =================
 function ghostFrame(t){const f=ghostData.f,n=f.length/STRIDE;const x=clamp(t*HZ,0,n-1.001);const i=Math.floor(x),a=x-i,o=[];
@@ -2183,6 +2385,7 @@ function record(dt){recT+=dt;while(recT>=1/HZ){recT-=1/HZ;
   for(const v of [P.s,P.d,P.y,P.h,P.pitch,P.roll,P.yaw||0,P.cz,P.lift])rec.push(Math.round(v*1000)/1000);}}
 
 // ================= update =================
+const DRAFT=.6;   // share of the air drag that disappears right behind another rider
 const M=100,M_EFF=104,G0=9.81,GSC=1.45;   // rider+bike kg, + wheel rotational inertia, gravity (×1.45 game boost for speed)
 // Max lateral acceleration a tyre can give: flat = μg; a berm adds the ground's own push (banked-curve formula), capped at 2.6 g.
 function latLimit(mu,B){/*hoisted*/const b=Math.atan(Math.abs(B));if(b<.02)return mu*G0;const c=Math.cos(b),sn=Math.sin(b);return Math.min(2.0*G0,G0*(sn+mu*c)/Math.max(.35,c-mu*sn));}
@@ -2225,7 +2428,7 @@ function physics(dt){
   const flatish=sinT>-.09,pedCap=flatish?19.5:12.5;P.pedCap=pedCap;
   P.pushPed=racing&&!P.air&&brake<.05&&gas>.25&&v<pedCap&&!P.pumping;
   P.tuck=racing&&!P.air&&brake<.05&&gas>.25&&!P.pushPed&&v>=11&&!P.pumping;
-  const CdA=lerp(P.tuck?.3:.42,.6,P.air?0:brake),Fd=.5*rho*CdA*v*v;
+  const CdA=lerp(P.tuck?.3:.42,.6,P.air?0:brake)*(1-DRAFT*MP.dr),Fd=.5*rho*CdA*v*v;
   P.pumpA=0;
   if(!P.air){
     let F=-M*G0*GSC*sinT-S.crr*M*G0*cosT-Fd-M*S.rough*.03*v;          // gravity, rolling resistance, drag, vibration loss
@@ -2260,7 +2463,7 @@ function physics(dt){
   // brake rotors: half the braking energy heats ~150 J/°C of steel, airflow cools them
   P.brakeT+=(M*ab*v*.5/150-(P.brakeT-20)*.05*(1+v/8))*dt;
   if(P.boostT>0){P.boostT-=dt;if(racing&&P.v<35)P.v+=3.5*dt;}
-  if(racing&&P.v>35&&!P.air)P.v-=(P.v-35)*.32*dt;   // over top speed: the wind takes it back over a few seconds
+  {const top=35+4*MP.dr;if(racing&&P.v>top&&!P.air)P.v-=(P.v-top)*.32*dt;}if(MP.dr>0&&LOG&&LOG.x.mp)LOG.x.mp.draft_gain+=.5*rho*lerp(P.tuck?.3:.42,.6,P.air?0:brake)*DRAFT*MP.dr*v*v/M_EFF*dt;   // over top speed: the wind takes it back over a few seconds
   if(state==='crash')P.v*=Math.exp(-dt*4);
   P.v=clamp(P.v,0,45);P.vmax=Math.max(P.vmax,P.v);
   {const s0_=P.s;P.s+=P.v*Math.cos(P.h)*dt;P.d+=P.v*Math.sin(P.h)*dt;if(racing&&!P.air)for(const c of CRESTS){if(c.s>P.s)break;if(c.s>s0_){crestPass(c);break;}}}
@@ -2327,8 +2530,9 @@ function physics(dt){
 function finish(){
   state='finished';const final=clock;
   const prev=best;let pb=false;
-  if(LOG)LOG.splits.push(['Finish',r2(final),ghostData?r2(final-ghostData.time):null]);logFinish(final,prev,prev===null||final<prev);
-  if(best===null||final<best){best=final;pb=true;
+  if(LOG)LOG.splits.push(['Finish',r2(final),ghostData?r2(final-ghostData.time):null]);if(!MP.live)logFinish(final,prev,prev===null||final<prev);
+  if(MP.live){mpFinish(final);logFinish(final,prev,false);}
+  if(!MP.live&&(best===null||final<best)){best=final;pb=true;   // a duel is ridden in someone's slipstream: it never counts as a PB
     try{localStorage.setItem(GKEY,JSON.stringify({v:2,time:final,f:rec}));}catch(e){}
     ghostData={v:2,time:final,f:rec.slice()};}
   pop(`FINISH<small>${fmt(final)}</small>`);blip(523,.2,'square',.08);setTimeout(()=>blip(659,.2,'square',.08),150);setTimeout(()=>blip(784,.4,'square',.08),300);
@@ -2336,7 +2540,7 @@ function finish(){
   resTimer=setTimeout(()=>{
     $('rTime').textContent=fmt(final);$('rPB').textContent=pb?(prev===null?'★ FIRST RUN · GHOST SAVED ★':'★ NEW PERSONAL BEST ★'):'';
     const dc=$('rDelta');dc.textContent=prev===null?'':fmtD(final-prev);dc.className='dchip'+(prev===null?'':final<prev?' up':' dn');dc.style.display=prev===null?'none':'';
-    $('rBest').textContent=`Best ${fmt(best)}`;
+    $('rBest').textContent=best===null?'':`Best ${fmt(best)}`;mpButtons();mpVerdict();
     buildResults(runRec,run,final);
     document.body.classList.remove('playing');$('results').classList.remove('hidden');replayStart(runRec);
   },2200);
@@ -2440,15 +2644,15 @@ function update(dt){
    if(hold){const pv=(P.preload||0).toFixed(1);if(pv!==P._hp){P._hp=pv;hb.style.setProperty('--p',pv);}}}
   xmUpdate();
   document.body.classList.toggle('hints',state==='countdown');
-  if(state==='countdown'){count-=dt;const c=Math.ceil(count);
+  if(state==='countdown'){count=MP.live?(MP.goAt-mpNow())/1000:count-dt;const c=Math.ceil(count);
     if(count<3.75&&lastCount===4){lastCount=3.5;$('title').classList.remove('on');}
     if(c!==lastCount&&c>=1&&c<=3){lastCount=c;pop(String(c),'cnt');blip(440,.15,'square',.07);if(c===3){document.body.classList.remove('intro');coachShow();}}
     if(count<=0){state='race';pop('GO!','cgo');if(!PK.hint)coachShow();blip(880,.35,'square',.09);P.v=4;P.settle=3;document.body.classList.remove('intro');
       try{const k=KEY+'.tips',n=+(localStorage.getItem(k)||0);if(n<2){localStorage.setItem(k,n+1);$('tips').classList.add('on');setTimeout(()=>$('tips').classList.remove('on'),4500);}}catch(e){}}}
-  if(state==='race'||state==='crash')clock+=dt;if(state==='race')P.inv=Math.max(0,P.inv-dt);
-  if(RP.on)replayStep(dt);else if(state==='race'||state==='crash'||state==='finished'){const n=Math.min(8,Math.ceil(dt*120));for(let i=0;i<n;i++)physics(dt/n);}   // fixed-ish 120 Hz physics
+  if(MP.live)mpStep(dt);const clk0=clock;if(state==='race'||state==='crash')clock=MP.live?Math.max(0,mpT()):clock+dt;if(state==='race')P.inv=Math.max(0,P.inv-dt);
+  if(RP.on)replayStep(dt);else if(state==='race'||state==='crash'||state==='finished'){const n=Math.min(MP.live?30:8,Math.ceil(dt*120));for(let i=0;i<n;i++)physics(dt/n);}   // fixed-ish 120 Hz physics
   if(state==='crash'){P.crashT-=dt;const k=1-P.crashT/1.4;P.cz=P.crashSpin*Math.min(1.45,k*5);P.cx=Math.sin(Math.min(1,k*2.5)*Math.PI)*.6;P.lift=Math.sin(Math.min(1,k*3)*Math.PI)*.5;if(P.crashT<=0)respawn();}
-  if(state==='race'||state==='crash'){record(dt);logFrame(dt);}
+  if(state==='race'||state==='crash'){record(MP.live?clock-clk0:dt);logFrame(dt);}
 
   // ---- pose
   const t=sampleTrack(P.s),B=bankAt(P.s);
@@ -2493,6 +2697,8 @@ function update(dt){
     $('ghostTick').style.left=(clamp(g[0]/finishS,0,1)*100)+'%';
   }
 
+  if(MP.live||MP.on){mpDraw(dt);if(Math.floor(gt*8)!==Math.floor((gt-dt)*8))mpHud();}
+
   // ---- trails & ambient
   if(!P.air&&P.v>4&&(state==='race'||state==='finished')){const n=offTrack?3:(brake>.4?2:1);
     for(let i=0;i<n;i++)if(Math.random()<.55+P.v*.02)spawn(px-Fx*.6+(Math.random()-.5)*.3,py+.08,pz-Fz*.6+(Math.random()-.5)*.3,-Fx*P.v*.1+(Math.random()-.5),Math.random()*.9,-Fz*P.v*.1+(Math.random()-.5),.6+Math.random()*.5,.3+Math.random()*.3,.82,.7,.54,offTrack?.22:.13);}
@@ -2535,7 +2741,7 @@ function update(dt){
     const lk=1-Math.exp(-dt*6);camLook.x+=(px+cx*8-camLook.x)*lk;camLook.y+=(py+1.1-camLook.y)*(1-Math.exp(-dt*4));camLook.z+=(pz+cz*8-camLook.z)*lk;
     camera.position.copy(camPos);
     if(offTrack&&P.v>3)shake=Math.max(shake,.1);
-    const sh=shake+Math.max(0,P.v-22)*.002;
+    const sh=shake+Math.max(0,P.v-22)*.002*(1-MP.dr);
     if(sh>0){camera.position.y+=noise(gt*14,3.7)*sh*.3;camera.position.x+=noise(gt*11,8.1)*sh*.15;}
     shake=Math.max(0,shake-dt*2.5);
     camera.lookAt(camLook);
@@ -2545,7 +2751,7 @@ function update(dt){
   if(WGLOW.m){WGLOW.flash=Math.max(0,WGLOW.flash-dt*1.6);WGLOW.m.opacity=(state==='race'||state==='finished'?(P.charges||0)*.11*(.85+.15*Math.sin(gt*5))+(P.carveHf||0)*.5+(P.pumpGlow||0)*.5:0)+WGLOW.flash*.9;P.pumpGlow=Math.max(0,(P.pumpGlow||0)-dt*2.5);}
   // sun shafts read as light only when you look towards the sun; with the sun behind you they'd converge on a strange point ahead (worst in portrait)
   if(SHAFT_M){camera.getWorldDirection(_cf);SHAFT_M.opacity=.16*smoothstep(-.3,.3,_cf.dot(sunDir));}
-  const fov=(portrait?72:(camera.aspect>1.6?54:60))+clamp(P.v-8,0,28)*.4+fovPunch*.6;if(state==='race'&&!P.air)shake=Math.max(shake,smoothstep(27,38,P.v)*.1*(1+(P.rough||0)));
+  const fov=(portrait?72:(camera.aspect>1.6?54:60))+clamp(P.v-8,0,28)*.4+fovPunch*.6+MP.dr*smoothstep(12,30,P.v)*5;if(state==='race'&&!P.air)shake=Math.max(shake,smoothstep(27,38,P.v)*.1*(1+(P.rough||0))*(1-.8*MP.dr));
   camera.fov+=(fov-camera.fov)*Math.min(1,dt*2.5);camera.updateProjectionMatrix();
   cullFar();
   {const tex=68/sun.shadow.mapSize.x,D=sunDir,R=_sR.set(0,1,0).cross(D).normalize(),U=_sU.copy(D).cross(R);_sP.set(px,py,pz);const u=Math.round(_sP.dot(R)/tex)*tex,v=Math.round(_sP.dot(U)/tex)*tex,w=_sP.dot(D);_sP.copy(R).multiplyScalar(u).addScaledVector(U,v).addScaledVector(D,w);sun.target.position.copy(_sP);sun.position.copy(_sP).addScaledVector(D,70);}
@@ -2790,7 +2996,7 @@ let stableT=0,upLock=0;
 const PX1=new Uint8Array(4);let probeT=2,probeMs=0,probeN=0;
 function probe(t0){const g=ft;probeMs=probeN?probeMs*.5+g*.5:g;probeN++;
   if(LOG&&state==='race'){const F=LOG.pf,k=Math.floor(clock/10);F.gp=F.gp||[];F.gpn=F.gpn||[];F.gp[k]=(F.gp[k]||0)+g;F.gpn[k]=(F.gpn[k]||0)+1;F.gq=F.gq||{};const q=F.gq[ql]||(F.gq[ql]=[0,0]);q[0]+=g;q[1]++;}}
-function frame(now){requestAnimationFrame(frame);const raw=now-last;if(FPS_CAP&&raw<1000/FPS_CAP-2)return;const dt=Math.min(.05,raw/1000);last=now;const t0=performance.now();renderer.info.reset();update(dt);renderFrame(dt);
+function frame(now){requestAnimationFrame(frame);const raw=now-last;if(FPS_CAP&&raw<1000/FPS_CAP-2)return;const dt=Math.min(MP.live?.25:.05,raw/1000);last=now;const t0=performance.now();renderer.info.reset();update(dt);renderFrame(dt);
   if(state==='race'&&(probeT-=dt)<=0){probeT=2;probe(t0);}logPerf(raw,performance.now()-t0);adapt(raw,dt);}
 let FPS_CAP=0,capT=0,slowT=0;   /* 0 = uncapped: runs at the display's refresh rate */
 function updLand(){document.body.classList.toggle('land',innerWidth>innerHeight&&innerWidth>560);}
@@ -2805,7 +3011,7 @@ setTimeout(async()=>{
    camera.layers.mask=sh2;for(const [o,v] of fc)o.frustumCulled=v;FAR.forEach((f,i)=>f.mesh.visible=vis[i]);renderFrame(0);}
   {const cs=$('cSegs');cs.innerHTML='';for(let z=0;z<NZ;z++){const a=ZSTART[z],b=z+1<NZ?ZSTART[z+1]:finishS,i=document.createElement('i');
     i.style.width=((Math.min(b,finishS)-a)/finishS*100)+'%';i.style.background=['#cfd8e3','#a39d92','#2f6b3a','#e0a63a','#4aa3a3','#8cc152'][z];cs.appendChild(i);}}state='menu';document.body.classList.remove('playing');
-  const b=$('startBtn');b.disabled=false;b.textContent='DROP IN';b.style.removeProperty('--lp');LOADP.gpu=Math.round(performance.now()-tg0);if(LOAD_S==null){LOAD_S=r1((performance.now()-HID_MS)/1000);if(HID_MS>0)LOADP.hidden=Math.round(HID_MS);}
+  const b=$('startBtn');b.disabled=false;$('duelBtn').disabled=false;b.textContent='DROP IN';b.style.removeProperty('--lp');LOADP.gpu=Math.round(performance.now()-tg0);if(LOAD_S==null){LOAD_S=r1((performance.now()-HID_MS)/1000);if(HID_MS>0)LOADP.hidden=Math.round(HID_MS);}
   if(best)$('bestMenu').textContent=`Best: ${fmt(best)} · your ghost is waiting 👻`;
   requestAnimationFrame(frame);
 },40);
