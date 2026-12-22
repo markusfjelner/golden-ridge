@@ -1,40 +1,27 @@
-"""Two linked phones, staged moments: side bump, lean-in, rear contact, slipstream gain, both-join-at-once. Prints what each phone did; pictures in out/."""
+"""Four linked phones, staged moments with pictures: the gate, side bump, contact from behind, slipstream, draw calls with and without friends. out/b_*.png"""
 import asyncio
 from playwright.async_api import async_playwright
-from duel import phone,until,ERR
-SET="([s,d,v,h])=>{Object.assign(__P,{s,d,v,h,inv:0,air:false,wr:0,y:__G(s,d),vy:0,settle:3});__MP().bumpT=0;__MP().feltT=0;__MP().dr=0;}"
+from duel import phone,until,lobby,ERR,ARGS
+SET="([s,d,v,h])=>{Object.assign(__P,{s,d,v,h,inv:0,air:false,wr:0,y:__G(s,d),vy:0,settle:3});for(const r of __MP().rd)if(r){r.bumpT=0;r.hitT=-1e9;}__MP().dr=0;}"
 GET="(()=>[+__P.s.toFixed(1),+__P.d.toFixed(2),+(__P.v*3.6).toFixed(1),+__P.h.toFixed(3),+__MP().dr.toFixed(2),__st()])()"
 async def main():
   async with async_playwright() as pw:
-    b=await pw.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-features=WebRtcHideLocalIpsWithMdns','--disable-background-timer-throttling','--disable-renderer-backgrounding'])
-    A=await phone(b,'A',{'width':844,'height':390});B=await phone(b,'B',{'width':844,'height':390});PP=(A,B)
-    for p in PP: await until(p,"!document.getElementById('startBtn').disabled",240000);await p.evaluate("window.__noR=1");await p.tap('#duelBtn')
-    for p in PP: await until(p,"__MP().code")
-    ca,cb=[await p.evaluate("__MP().code") for p in PP]
-    async def ty(p,c):
-        for d in c: await p.locator('#dPad button',has_text=d).first.tap()
-    await ty(A,cb[:3]);await ty(B,ca[:3]);await asyncio.gather(ty(A,cb[3]),ty(B,ca[3]))   # both at once
-    for p in PP: await until(p,"__st()==='countdown'&&__MP().live",20000)
-    print('both joined at once: ok, hosts',[await p.evaluate("__MP().host") for p in PP])
-    await asyncio.sleep(2.8)
-    for p in PP: await p.evaluate("window.__noR=0")
-    await asyncio.sleep(1);await A.screenshot(path='out/b_gate.png')
-    for p in PP: await p.evaluate("window.__noR=1")
-    for p in PP: await until(p,"__st()==='race'&&__MP().ride",20000)
-    await asyncio.sleep(1.8)
-    async def stage(name,a,bb,t,shot=None):
-        await asyncio.gather(A.evaluate(SET,a),B.evaluate(SET,bb))
+    b=await pw.chromium.launch(args=ARGS);L={'width':844,'height':390}
+    P=await asyncio.gather(*[phone(b,n,L) for n in 'ABCD']);await lobby(P[0],P[1:]);A,B,C,D=P
+    async def snap(p,f):
+        await p.evaluate("window.__noR=0;window.__frz=1;for(let i=0;i<4;i++)__rf(.5)");c=await p.evaluate("(()=>{const I=__R().info;I.reset();__rf(.5);return I.render.calls})()");await p.screenshot(path=f'out/{f}.png');await p.evaluate("window.__noR=1;window.__frz=0");return c
+    await A.tap('#goBtn');await until(D,"__st()==='countdown'");await asyncio.sleep(4.3);await snap(D,'b_gate')
+    for p in P: await until(p,"__st()==='race'")
+    await asyncio.sleep(2.5)
+    async def stage(name,pos,t,f=None,who=1):
+        await asyncio.gather(*[p.evaluate(SET,x) for p,x in zip(P,pos)])
         for k in range(t):
-            await asyncio.sleep(.2);r=await asyncio.gather(*[p.evaluate(GET) for p in PP]);print(name,k,*r)
-        if shot:
-            await asyncio.gather(A.evaluate(SET,a),B.evaluate(SET,bb));await asyncio.sleep(.15)
-            for p in PP: await p.evaluate("window.__noR=0;window.__frz=1;for(let i=0;i<4;i++)__rf(.5)")
-            for p,n in((A,'A'),(B,'B')): await p.screenshot(path=f'out/b_{shot}{n}.png');await p.evaluate("window.__noR=1;window.__frz=0")
-            await asyncio.sleep(.5)
-    S=1880   # straight in Birch / open
-    await stage('A leans into B',[30,-.9,18,.10],[30,.5,18,0],3,'side')
-    await stage('A rams from behind',[30,0,24,0],[34,0,18,0],3)
-    for v in (15,25,33): await stage(f'draft {v*3.6:.0f}',[245,0,v,0],[252,0,v,0],4,'draft' if v==25 else None)
-    for p in PP: print(await p.evaluate("JSON.stringify(__MP().last&&__MP().hist.length)"))
+            await asyncio.sleep(.2);print(name,k,*await asyncio.gather(*[p.evaluate(GET) for p in P]))
+        if f:
+            await asyncio.gather(*[p.evaluate(SET,x) for p,x in zip(P,pos)]);await asyncio.sleep(.15);print(' draw calls',await snap(P[who],f));await asyncio.sleep(.5)
+    await stage('A leans into B, B into C',[[30,-.9,18,.10],[30,.1,18,.05],[30,1.1,18,0],[45,-2,18,0]],3,'b_pack',1)
+    await stage('A rams B',[[30,0,24,0],[34,0,18,0],[60,2,18,0],[80,-2,18,0]],3)
+    await stage('train at 119 km/h',[[245,0,33,0],[252,0,33,0],[259,0,33,0],[290,0,33,0]],4,'b_train',0)
+    await stage('alone',[[245,0,25,0],[900,0,18,0],[1400,0,18,0],[1900,0,18,0]],1,'b_alone',0)
     print('errors',ERR);await b.close()
 asyncio.run(main())

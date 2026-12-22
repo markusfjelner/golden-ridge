@@ -266,8 +266,8 @@ body.trkR #puck .ta{display:none}body.trkR #puck.air.held .kn{animation:none}
   #stick{width:64px;height:64px}.gauge{height:52px}
   #warn{bottom:calc(env(safe-area-inset-bottom) + 22px)}
 }
-.go2{pointer-events:auto;border:1px solid rgba(255,226,170,.5);border-radius:999px;padding:12px 24px;font:900 14px/1 inherit;font-family:inherit;letter-spacing:1.5px;color:#fff3d8;background:rgba(30,18,8,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer}.go2:active{transform:scale(.96)}.go2[disabled]{opacity:.45}
-#duelBtn{margin-left:10px}#leaveBtn{padding:10px 16px;font-size:12px}
+.go2{pointer-events:auto;border:1px solid rgba(255,226,170,.5);border-radius:999px;padding:12px 24px;font-family:inherit;font-weight:900;font-size:14px;line-height:1;letter-spacing:1.5px;color:#fff3d8;background:rgba(30,18,8,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer}.go2:active{transform:scale(.96)}.go2[disabled]{opacity:.45}
+#duel:not([data-v=join]) .vj,#duel:not([data-v=lobby]) .vl{display:none}.lb{display:flex;gap:8px;margin-top:10px}.lb .go2{padding:11px 16px;font-size:12.5px;letter-spacing:1px;white-space:nowrap}#leaveBtn{padding:10px 16px;font-size:12px}
 #againBtn.call{animation:call 1s ease-in-out infinite}@keyframes call{50%{box-shadow:0 0 0 8px rgba(255,192,77,.25),0 8px 30px rgba(255,140,40,.8)}}
 body.duel .rcard .go{padding-left:24px;padding-right:24px;font-size:14px;letter-spacing:1px}
 #duel{z-index:12;background:radial-gradient(ellipse at 50% 45%,rgba(24,14,6,.72),rgba(18,10,4,.9))}
@@ -275,11 +275,17 @@ body.duel .rcard .go{padding-left:24px;padding-right:24px;font-size:14px;letter-
 .dc{display:flex;align-items:center;justify-content:center;gap:48px;margin:auto}.dl{text-align:center;width:300px}.dl h1{font-size:28px;letter-spacing:3px;white-space:nowrap}.dl .tag{margin:12px 0 5px}
 .dg{display:flex;justify-content:center;gap:8px}.dg b{width:46px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 36px/1 var(--serif);font-variant-numeric:lining-nums;background:rgba(255,226,170,.08);border:1px solid rgba(255,226,170,.28);color:#ffd27a}
 .dg.in b{height:46px;font-size:28px;color:#fff}.dg.in b.f{border-color:#ffc04d}
-#dSay{margin-top:12px;min-height:36px;font-size:14px;line-height:1.3;font-weight:700;opacity:.92}#dSay.bad{color:#ffab9b}#dSay.good{color:#7dffa8}
+.say{margin:12px 0;min-height:37px;font-size:14px;line-height:1.3;font-weight:700;opacity:.92}.say.bad{color:#ffab9b}.say.good{color:#7dffa8}
+#dList{display:flex;flex-direction:column;gap:8px}.lr{width:330px;height:54px;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;border-radius:15px;background:rgba(255,226,170,.09);border:1px solid rgba(255,226,170,.24)}.lr.open{border-style:dashed;background:none;opacity:.5}.lr.me{border-color:var(--c)}
+.lr i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--c)}.lr.open i{opacity:.35}.lr span,.lr input{flex:1;min-width:0;font-family:inherit;font-weight:700;font-size:17px;line-height:1.2;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr input{background:none;border:0;border-bottom:1px dashed rgba(255,226,170,.5);border-radius:0;outline:0;padding:5px 0;user-select:text;-webkit-user-select:text;touch-action:auto}.lr em{font-style:normal;font-size:12px;opacity:.75;white-space:nowrap}
+.lr button{flex:none;width:38px;height:38px;border:0;border-radius:12px;background:rgba(255,226,170,.12);color:#fff;font-size:17px;pointer-events:auto}
+#rStand{display:none}body.duel #rStand{display:grid;gap:4px}body.duel #rSplits{display:none}#rStand div{display:flex;align-items:center;gap:9px;height:25px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.07);font-size:13.5px;font-weight:700}#rStand .me{background:rgba(255,192,77,.2);box-shadow:inset 0 0 0 1px rgba(255,192,77,.6)}
+#rStand b{width:12px}#rStand i{width:12px;height:12px;border-radius:50%;background:var(--c)}#rStand span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rStand u{text-decoration:none;font-variant-numeric:tabular-nums;opacity:.9}
 #dPad{display:grid;grid-template-columns:repeat(3,68px);gap:9px}#dPad button{pointer-events:auto;height:58px;border-radius:16px;border:1px solid rgba(255,226,170,.28);background:rgba(255,226,170,.1);color:#fff;font:700 25px/1 var(--serif);font-variant-numeric:lining-nums}#dPad button:active{background:#ffc04d;color:#1b1408}
-#duel.linked #dPad,#duel.linked #dBack{opacity:.25;pointer-events:none}
-@media (orientation:portrait){.dc{flex-direction:column;gap:18px}#duelBtn{margin:10px 0 0}}
-#tailer{position:fixed;bottom:-34px;left:50%;width:150px;height:68px;margin-left:-75px;z-index:3;pointer-events:none;opacity:0;transition:opacity .15s,left .15s;background:radial-gradient(ellipse at 50% 50%,rgba(255,84,60,.95),rgba(255,84,60,0) 70%)}
+@media (orientation:portrait){.dc{flex-direction:column;gap:18px}.lb{justify-content:center}.lr{width:min(330px,86vw)!important}}
+#tags b{position:fixed;left:0;top:0;z-index:2;pointer-events:none;opacity:0;padding:2px 8px;border-radius:999px;background:rgba(18,12,6,.5);border:1.5px solid var(--c);font-weight:800;font-size:11.5px;line-height:1.35;white-space:nowrap;color:#fff8ea;will-change:transform}
+#tailer{position:fixed;bottom:-34px;left:50%;width:150px;height:68px;margin-left:-75px;z-index:3;pointer-events:none;opacity:0;transition:opacity .15s,left .15s;background:radial-gradient(ellipse at 50% 50%,var(--c,#ff543c),transparent 70%)}
 #speedo.draft .sf{stroke:#8fe9ff;filter:drop-shadow(0 0 8px #5fd4ff)}#speed.draft{color:#8fe9ff}
 #flash{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,80,40,0) 40%,rgba(255,60,30,.55));opacity:0}
 </style>
@@ -322,13 +328,13 @@ body.duel .rcard .go{padding-left:24px;padding-right:24px;font-size:14px;letter-
 <div id="hintR" class="zhint"><b>RIGHT THUMB</b>hold to absorb · let go to pump or pop<br>in the air: swipe ◀ ▶ = spin · swipe ▲ = flip</div>
 <div id="warn" class="hud"></div>
 <div id="fps" class="hud"></div>
-<div id="flash"></div><div id="tailer"></div>
+<div id="flash"></div><div id="tailer"></div><div id="tags"><b></b><b></b><b></b><b></b></div>
 
 <div id="menu" class="overlay">
   <div class="mcard">
     <div class="mt"><h1>GOLDEN RIDGE</h1><div class="tag">Downhill MTB · 3.2 km to the lake</div></div>
     <div class="mbot">
-      <div class="mc"><button id="startBtn" class="go" disabled>BUILDING MOUNTAIN…</button><button id="duelBtn" class="go2" disabled>RACE A FRIEND</button><div id="bestMenu" class="best"></div></div>
+      <div class="mc"><button id="startBtn" class="go" disabled>BUILDING MOUNTAIN…</button><div class="lb"><button id="makeBtn" class="go2" disabled>CREATE LOBBY</button><button id="joinBtn" class="go2" disabled>JOIN LOBBY</button></div><div id="bestMenu" class="best"></div></div>
       <div class="mh">
         <div><i>✋</i><span><b>Left thumb</b> steer · pull down to brake</span></div>
         <div><i>✊</i><span><b>Right thumb</b> hold PUSH · let go on crests · swipe in the air for tricks</span></div>
@@ -340,13 +346,14 @@ body.duel .rcard .go{padding-left:24px;padding-right:24px;font-size:14px;letter-
 </div>
 
 <div id="duel" class="overlay hidden">
-  <button id="dBack" class="go2">‹ BACK</button>
-  <div class="dc">
-    <div class="dl"><h1>RACE A FRIEND</h1>
-      <div class="tag">Your code</div><div id="dMine" class="dg"></div>
-      <div class="tag">Friend's code</div><div id="dTheirs" class="dg in"></div>
-      <div id="dSay"></div></div>
+  <button id="dBack" class="go2">‹ LEAVE</button>
+  <div class="dc vj">
+    <div class="dl"><h1>JOIN LOBBY</h1><div class="tag">Lobby code</div><div id="dTheirs" class="dg in"></div><div id="dSay" class="say"></div></div>
     <div id="dPad"></div>
+  </div>
+  <div class="dc vl">
+    <div class="dl"><div class="tag">Lobby code</div><div id="dCode" class="dg"></div><div id="lSay" class="say"></div><button id="goBtn" class="go" disabled>START RACE</button></div>
+    <div id="dList"></div>
   </div>
 </div>
 
@@ -356,7 +363,7 @@ body.duel .rcard .go{padding-left:24px;padding-right:24px;font-size:14px;letter-
       <div class="rtl"><div id="rTime" class="big">0:00.00</div><div id="rDelta" class="dchip"></div></div>
       <div id="rPB" class="pb"></div></div>
     <svg id="rProf" viewBox="0 0 600 130" preserveAspectRatio="none"></svg>
-    <div id="rSplits" class="splits"></div>
+    <div id="rStand"></div><div id="rSplits" class="splits"></div>
     <div id="rHi" class="hi"></div>
     <div class="cc"><button id="againBtn" class="go">RIDE AGAIN</button><button id="leaveBtn" class="go2" style="display:none">LEAVE</button>
     <div id="rBest" class="best"></div>
@@ -1815,7 +1822,7 @@ function blip(f,dur,type='sine',vol=.15,slide=1){if(!actx)return;try{const t=act
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur);}catch(e){}}
 
 // ================= state =================
-const MP={on:false,live:false,conn:null,peer:null,dr:0};let rival=null;
+const MP={on:false,live:false,host:false,peer:null,dr:0,off:0,slot:-1,links:[],ros:[],was:{},rd:[],grid:[],pack:[]};
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});   // offline play
 const P={};let state='loading',clock=0,count=0,lastCount=0,tricks=0,carves=0,crashes=0;
 let CTRL='stick',TRK='R';   // right-thumb swipe tricks (the left-thumb variant lost the A/B)document.body.classList.toggle('trkR',TRK==='R');
@@ -1825,7 +1832,7 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camYaw=0;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 const KEY='goldenRidge22';
 // ===== run log: per-run telemetry, kept only for this build (max 10 runs, on this device only) =====
-const BUILD='gr22-v98',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
+const BUILD='gr22-v99',LOGKEY=KEY+'.runs.'+BUILD,BIN=50,MAXRUNS=10;
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('goldenRidge')&&k.includes('.runs')&&k!==LOGKEY)localStorage.removeItem(k);}}catch(e){}
 let LOG=null,LOAD_S=null;
 function checkUpdate(){if(MP.on||!/^https?:$/.test(location.protocol))return;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=(v||'').trim();
@@ -1920,7 +1927,7 @@ function logFinish(final,prevBest,pb,dnf){if(!LOG)return;if(LOG.x.cur){const c=L
 function logShort(){let runs=[];try{runs=JSON.parse(localStorage.getItem(LOGKEY)||'[]');}catch(e){}
   const KEEP=/^(crash|crash_ctx|rescue|tcancel|float|cooked)$/;
   return ['GOLDEN RIDGE SHORT LOG · build '+BUILD+' · '+runs.length+' runs (oldest first) · ask for the full log for 50 m bins and all events',
-  'corners: [start m, turn deg, type, entry km/h, slowest, exit, braking s, sliding s, offtrack s, crashed 0/1, boost charges] · key_events: crash [reason, km/h], crash_ctx [surface, air|ground, steer, brake, fatigue], float [km/h, held|coast] · splits: [zone, clock s, vs PB s] · duel: rival = friend\'s time if already in, draft_s in their wake, draft_gain_kmh, leads = lead changes, rtt ms, felt = bumps only the friend\'s phone saw, bumps [m, side|wheel|felt, shove m/s (+right), km/h]',
+  'corners: [start m, turn deg, type, entry km/h, slowest, exit, braking s, sliding s, offtrack s, crashed 0/1, boost charges] · key_events: crash [reason, km/h], crash_ctx [surface, air|ground, steer, brake, fatigue], float [km/h, held|coast] · splits: [zone, clock s, vs PB s] · duel: place, draft_s in a slipstream, draft_gain_kmh, leads = place changes, rtt ms, felt = bumps only the other phone saw, bumps [m, side|wheel|felt, shove m/s (+right), km/h]',
   ...runs.map((r,i)=>{const p=r.perf||{};return 'RUN '+(i+1)+' '+JSON.stringify({build:r.build,at:r.at,time:r.time,pb:r.pb,prevBest:r.prevBest,crashes:r.crashes,avg_kmh:r.avg_kmh,top_kmh:r.top_kmh,
     secs:r.secs,tricks:r.tricks,pump:r.pump&&{let_gos:r.pump.let_gos_on_rollers,timed:r.pump.timed_right,gain_kmh:r.pump.gain_kmh,floated:r.pump.floated,crests:r.pump.crests},
     fatigue:r.fatigue,boost:r.boost&&{earned:r.boost.charges_earned,used:r.boost.used},touch:r.touch&&{cancels:r.touch.system_cancels,edge:r.touch.right_flicks_to_edge},
@@ -2191,7 +2198,7 @@ touch.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&TE)return;t
 touch.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&TE)return;inMove(e.pointerId,e.clientX,e.clientY);});
 touch.addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&TE)return;inUp(e.pointerId,e.clientX,e.clientY,true);});
 touch.addEventListener('pointercancel',e=>{if(e.pointerType==='touch'&&TE)return;inUp(e.pointerId,e.clientX,e.clientY,false);});
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(MP.view||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
   if((k==='b'||k==='shift'||k==='e')&&!e.repeat)useBoost();
   if(k==='arrowleft'||k==='a')keyL=true;if(k==='arrowright'||k==='d')keyR=true;if(k==='arrowdown'||k==='s')kBrake=1;if(k==='arrowup'||k==='w')kGas=1;if(k===' '&&!e.repeat){P.spHeld=true;if(P.air)spinTrick(steer<-.15?-1:1);else if(state==='race'&&!P.cooked){P.preloading=true;P.preload=0;}}if(k==='f'&&!e.repeat)flipTrick();
   if(k==='enter'){if(!$('menu').classList.contains('hidden'))$('startBtn').click();else if(!$('results').classList.contains('hidden'))$('againBtn').click();}});
@@ -2201,180 +2208,259 @@ addEventListener('contextmenu',e=>e.preventDefault());
 $('startBtn').onclick=()=>{if(CTRL==='tilt')askTilt();tiltN=null;initAudio();actx&&actx.resume&&actx.resume();$('menu').classList.add('hidden');resetRace();};
 for(const b of document.querySelectorAll('#ctrlPick button'))b.onclick=e=>{e.stopPropagation();TRK=b.dataset.t;try{localStorage.setItem('goldenRidge.trk',TRK);}catch(_){}setCtrlUI();};
 setCtrlUI();
-$('againBtn').onclick=()=>{if(MP.live&&MP.conn){if(!MP.me){MP.me=true;mpSend({k:'again'});mpButtons();mpTry();}return;}if(MP.live){mpLeave();$('menu').classList.add('hidden');}tiltN=null;$('results').classList.add('hidden');resetRace();};
+$('againBtn').onclick=()=>{if(MP.live&&MP.host){if(MP.ros.length>1)mpGo();else mpToLobby();return;}if(MP.live){if(MP.links.length)return;mpLeave();$('menu').classList.add('hidden');}tiltN=null;$('results').classList.add('hidden');resetRace();};
 
-// ================= two-rider race =================
-// Phone to phone over WebRTC (PeerJS only introduces the phones). Each phone simulates its own rider and predicts the
-// other one to "now" from a shared race clock, so what you bump into is where they are, not where they were.
-// MP.live = this run is a duel (stays true if the friend drops out, so the clock stays honest). MP.conn = friend connected.
-const NET_ID='golden-ridge-v1-',PEER_OPTS={};
-const mpNow=()=>performance.now(),mpT=()=>(mpNow()-MP.goAt)/1000;
-const mpSend=m=>{try{if(MP.conn&&MP.conn.open)MP.conn.send(m);}catch(e){}};
-function mpSay(t,cls=''){const e=$('dSay');e.textContent=t;e.className=cls;}
+// ================= racing friends: a lobby of up to four =================
+// WebRTC (PeerJS only introduces the phones). A star: every guest is linked to the phone that created the lobby, which passes news on.
+// The creator's clock is THE clock. Each phone simulates only its own rider and predicts the others to "now", so what you bump
+// into is where they are, not where they were.
+// MP.live = this run is a race with friends (stays true if everyone drops out, so the clock stays honest).
+// MP.links = open connections: guests on the creator's phone, just the creator on a guest's. MP.rd[slot] = the other riders.
+const NET_ID='golden-ridge-v2-',PEER_OPTS={},SLOTS=4;
+const COL=[['#12b3a6','#0b6e67'],['#d8261c','#7d1712'],['#f2b01e','#8a5a08'],['#7d4fd0','#42267a']];   // jersey, pack: your colour is the same on every phone
+const mpNow=()=>performance.now(),mpT=()=>(mpNow()+MP.off-MP.goAt)/1000;
+const NA=['Muddy','Turbo','Wobbly','Flying','Sneaky','Rusty','Bouncy','Grumpy','Cosmic','Soggy','Dizzy','Mighty','Crispy','Loose','Hairy','Lucky','Sleepy','Spicy','Reckless','Fuzzy','Greasy','Epic','Squeaky','Wild'],
+  NB=['Moose','Badger','Pickle','Lynx','Waffle','Goose','Yeti','Marmot','Otter','Meatball','Troll','Hedgehog','Beaver','Noodle','Squirrel','Puffin','Turnip','Goat','Reindeer','Walrus','Pancake','Gecko','Viking','Herring'];
+const mpPick=a=>a[Math.floor(Math.random()*a.length)],mpFunName=()=>mpPick(NA)+' '+mpPick(NB);
+const mpClean=(n,d='Rider')=>(typeof n==='string'?n:'').replace(/[\p{C}<>]/gu,'').replace(/\s+/g,' ').trim().slice(0,18).trim()||d;   // names come from other phones: plain short text only
+const mpPut=(l,m)=>{try{if(l&&l.c.open)l.c.send(m);}catch(e){}};
+const mpAll=(m,not)=>{for(const l of MP.links)if(l!==not&&(!MP.host||l.slot>0))mpPut(l,m);};
+const mpOf=s=>MP.ros.find(p=>p.s===s),mpName=s=>{const p=mpOf(s)||MP.was[s];return p?p.n:'Rider';};
+function mpSay(t,cls=''){for(const id of ['dSay','lSay']){const e=$(id);e.textContent=t;e.className='say '+cls;}}
 function mpLib(){return self.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no();};document.head.appendChild(s);});}
 function mpDigits(el,str){el.innerHTML='';for(let i=0;i<4;i++){const b=document.createElement('b');b.textContent=str[i]||'';b.className=str[i]?'f':'';el.appendChild(b);}}
-async function mpOpen(){
-  $('menu').classList.add('hidden');$('duel').classList.remove('hidden');$('duel').classList.remove('linked');MP.on=true;MP.typed='';MP.code='';mpDigits($('dMine'),'');mpDigits($('dTheirs'),'');mpSay('Getting your code…');
+function mpView(v){MP.view=v;$('duel').classList.toggle('hidden',!v);if(v){$('menu').classList.add('hidden');$('duel').dataset.v=v;}}
+async function mpOpen(host){
+  mpDrop();MP.on=true;MP.host=host;MP.typed='';MP.code='';MP.name=mpFunName();try{MP.name=localStorage.getItem('goldenRidge.name')||MP.name;}catch(e){}
+  mpDigits($('dCode'),'');mpDigits($('dTheirs'),'');mpSay(host?'Opening your lobby…':'Type the lobby code');mpView(host?'lobby':'join');
+  if(host){MP.slot=0;MP.uid=1;MP.synced=true;MP.ros=[{s:0,u:1,n:MP.name,w:0,ok:1}];}mpLobby();
+  const mine=MP.sess=(MP.sess||0)+1;
   try{MP.lock=await navigator.wakeLock.request('screen');}catch(e){}
-  try{await mpLib();}catch(e){mpSay('No connection. Racing a friend needs internet; riding solo doesn’t.','bad');return;}
-  if(MP.on&&!MP.peer)mpHost(0);
+  try{await mpLib();}catch(e){if(MP.sess===mine)mpSay('No connection. Racing friends needs internet; riding solo doesn’t.','bad');return;}
+  if(MP.on&&MP.sess===mine)mpPeer(0);
 }
-function mpHost(tries){
-  const code=String(1000+Math.floor(Math.random()*9000)),peer=MP.peer=new Peer(NET_ID+code,PEER_OPTS);
-  peer.on('open',()=>{if(MP.peer!==peer)return;MP.code=code;mpDigits($('dMine'),code);mpSay('Tell your friend your code, or type theirs');if(MP.typed.length===4)mpJoin();});
-  peer.on('connection',c=>{if(MP.peer!==peer)return;
-    // both typed each other's code at once: keep the link opened by the lower code, on both phones
-    if(MP.conn||(MP.out&&c.peer===MP.out.peer&&code<MP.typed)){c.on('open',()=>c.close());return;}
-    if(MP.out){MP.out.dead=true;MP.out.close();MP.out=null;clearTimeout(MP.joinT);}
-    c.on('open',()=>mpLinked(c,true));});
-  peer.on('disconnected',()=>{if(MP.peer===peer&&!MP.conn&&MP.on&&!peer.destroyed)setTimeout(()=>{if(MP.peer===peer&&!MP.conn&&peer.disconnected&&!peer.destroyed)try{peer.reconnect();}catch(e){}},1200);});
-  peer.on('error',e=>{if(MP.peer!==peer||MP.conn)return;
-    if(e.type==='unavailable-id'&&tries<6){MP.peer=null;peer.destroy();mpHost(tries+1);return;}
-    if(e.type==='peer-unavailable'){mpJoinFail('No rider with that code');return;}
+function mpPeer(tries){
+  const code=MP.host?String(1000+Math.floor(Math.random()*9000)):'',peer=MP.peer=MP.host?new Peer(NET_ID+code,PEER_OPTS):new Peer(PEER_OPTS);
+  peer.on('open',()=>{if(MP.peer!==peer)return;MP.ready=true;if(MP.host){if(!MP.code){MP.code=code;mpDigits($('dCode'),code);}mpLobby();}else if(MP.typed.length===4&&!MP.links.length)mpJoin();});
+  if(MP.host)peer.on('connection',c=>{if(MP.peer!==peer)return;const l={c,slot:0,rtt:1e9,heard:mpNow()};
+    c.on('open',()=>{l.heard=mpNow();MP.links.push(l);mpFast(l);c.on('data',m=>mpMsg(l,m));});c.on('close',()=>mpCut(l));});
+  peer.on('disconnected',()=>{if(MP.peer===peer&&MP.on&&!peer.destroyed&&(MP.host||!MP.links.length))setTimeout(()=>{if(MP.peer===peer&&peer.disconnected&&!peer.destroyed)try{peer.reconnect();}catch(e){}},1500);});
+  peer.on('error',e=>{if(MP.peer!==peer)return;
+    if(e.type==='unavailable-id'&&tries<6&&!MP.code){MP.peer=null;peer.destroy();mpPeer(tries+1);return;}
+    if(MP.host?MP.links.length:MP.slot>=0)return;   // already riding together: the meeting point no longer matters
+    if(e.type==='peer-unavailable'){mpJoinFail('No lobby with that code');return;}
     if(e.type==='webrtc'||e.type==='browser-incompatible'){mpJoinFail('This phone could not connect');return;}
     if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed')mpSay('Can’t reach the meeting point. Check your internet.','bad');});
 }
-function mpJoinFail(t){clearTimeout(MP.joinT);if(MP.out){MP.out.dead=true;try{MP.out.close();}catch(e){}MP.out=null;}MP.typed='';mpDigits($('dTheirs'),'');mpSay(t,'bad');}
+// positions go on their own channel that never waits for lost packets: late news about a bike is useless
+function mpFast(l){try{const f=l.c.peerConnection.createDataChannel('ride',{negotiated:true,id:77,ordered:false,maxRetransmits:0});f.binaryType='arraybuffer';f.onmessage=e=>{if(e.data instanceof ArrayBuffer&&e.data.byteLength===64)mpState(l,new Float32Array(e.data));};l.f=f;}catch(e){}}
+function mpJoinFail(t){clearTimeout(MP.joinT);const l=MP.links;MP.links=[];for(const x of l)try{x.c.close();}catch(e){}if(MP.out){try{MP.out.close();}catch(e){}MP.out=null;}MP.typed='';MP.slot=-1;MP.ros=[];MP.off=0;MP.synced=false;clearTimeout(MP.startT);
+  if(MP.live){MP.live=false;ghostData=MP.solo===undefined?ghostData:MP.solo;MP.solo=undefined;}mpTint(0);const p=MP.peer;if(!p||p.disconnected||p.destroyed){MP.ready=false;MP.peer=null;if(p)try{p.destroy();}catch(e){}mpPeer(0);}   // back to the meeting point for another try
+  mpDigits($('dTheirs'),'');mpView('join');mpSay(t,'bad');}
 function mpJoin(){
-  if(!MP.peer||!MP.code||MP.conn)return;   // our own code isn't ready yet: 'open' tries again
-  if(MP.typed===MP.code){mpJoinFail('That’s your own code');return;}
-  mpSay('Connecting…');const c=MP.out=MP.peer.connect(NET_ID+MP.typed,{reliable:true,serialization:'json'});
-  c.on('open',()=>{if(!c.dead)mpLinked(c,false);});
-  MP.joinT=setTimeout(()=>{if(!MP.conn)mpJoinFail('No answer. Are both phones on the same Wi-Fi?');},12000);
+  if(!MP.peer||!MP.ready||MP.links.length||MP.out)return;   // not at the meeting point yet: 'open' tries again
+  mpSay('Knocking…');const c=MP.out=MP.peer.connect(NET_ID+MP.typed,{reliable:true,serialization:'json'});
+  c.on('open',()=>{if(MP.out!==c)return;MP.out=null;const l={c,slot:0,rtt:1e9,heard:mpNow()};MP.links=[l];MP.pongs=0;mpFast(l);c.on('data',m=>mpMsg(l,m));mpPut(l,{k:'hello',b:BUILD,n:MP.name});});
+  c.on('close',()=>{const l=MP.links.find(x=>x.c===c);if(l)mpCut(l);});
+  MP.joinT=setTimeout(()=>{if(MP.slot<0)mpJoinFail('No answer. Are you all on the same Wi-Fi?');},12000);
 }
-function mpKey(k){if(MP.conn)return;if(k==='del')MP.typed=MP.typed.slice(0,-1);else if(MP.typed.length<4)MP.typed+=k;else return;mpDigits($('dTheirs'),MP.typed);if(MP.typed.length===4)mpJoin();}
-function mpLinked(c,host){
-  if(MP.conn){if(MP.conn!==c)c.close();return;}
-  clearTimeout(MP.joinT);MP.conn=c;MP.out=null;MP.host=host;MP.off=0;MP.rtt=1e9;MP.pongs=0;MP.synced=false;MP.me=MP.fr=false;MP.score=[0,0];MP.heard=mpNow();
-  c.on('data',m=>{if(MP.conn===c)mpMsg(m);});c.on('close',()=>{if(MP.conn===c)mpLost();});
-  // positions go on their own channel that never waits for lost packets: late news about a bike is useless
-  MP.fast=null;try{const f=c.peerConnection.createDataChannel('ride',{negotiated:true,id:77,ordered:false,maxRetransmits:0});f.binaryType='arraybuffer';f.onmessage=e=>{if(MP.conn===c)mpState(new Float32Array(e.data));};MP.fast=f;}catch(e){}
-  $('duel').classList.add('linked');mpSay('Connected. Get to the gate!','good');if(navigator.vibrate)try{navigator.vibrate([20,40,20]);}catch(e){}
-  if(!rival){rival=makeRider(false,true);rival.group.visible=false;}
-  mpSend({k:'hello',b:BUILD});MP.pingN=0;clearInterval(MP.pinger);MP.pinger=setInterval(mpPing,70);
+function mpKey(k){if(MP.view!=='join'||MP.links.length||MP.out)return;if(k==='del')MP.typed=MP.typed.slice(0,-1);else if(MP.typed.length<4)MP.typed+=k;else return;mpDigits($('dTheirs'),MP.typed);if(MP.typed.length===4)mpJoin();}
+// once a second: keep the clocks true and notice who went quiet
+setInterval(()=>{if(!MP.on)return;const now=mpNow(),quiet=MP.live&&state!=='menu'?7000:20000;for(const l of [...MP.links]){if(!MP.host)mpPut(l,{k:'ping',t:now});if(now-l.heard>quiet&&now-MP.tick<3000)mpCut(l);}MP.tick=now;},1000);
+function mpMsg(l,m){if(!m||typeof m!=='object'||!MP.links.includes(l))return;const now=l.heard=mpNow();
+  if(m.k==='bye'){mpCut(l);return;}
+  if(MP.host){
+    if(m.k==='ping')mpPut(l,{k:'pong',t:m.t,u:now});
+    else if(m.k==='hello'&&!l.slot)mpWelcome(l,m);
+    else if(!l.slot)return;
+    else if(m.k==='name'){const p=mpOf(l.slot);if(p){p.n=mpClean(m.n);mpRoster();}}
+    else if(m.k==='synced'){const p=mpOf(l.slot);if(p){p.ok=1;mpRoster();}}
+    else if(m.k==='fin'&&Number.isFinite(m.t)&&m.r===MP.race)mpFin(l.slot,m.t);
+    else if(m.k==='bump'){if(m.to===0)mpFelt(l.slot,m);else{const to=MP.links.find(x=>x.slot===m.to);if(to&&to!==l)mpPut(to,{k:'bump',from:l.slot,j:+m.j||0,v:+m.v||0});}}
+    return;}
+  if(m.k==='pong'&&Number.isFinite(m.u)&&Number.isFinite(m.t)){const r=now-m.t;if(r<l.rtt){l.rtt=r;MP.off=m.u+r/2-now;}   // the quickest round trip gives the truest clock
+    if(++MP.pongs===8){MP.synced=true;mpPut(l,{k:'synced'});}}
+  else if(m.k==='no'){if(MP.live&&!MP.view){MP.links=[];mpAlone();return;}mpJoinFail({full:'That lobby is full',version:'Different game versions. Close and reopen the game on both phones.',out:'You were taken out of the lobby'}[m.why]||'Could not join');}
+  else if(m.k==='welcome'&&m.s>0&&m.s<SLOTS){clearTimeout(MP.joinT);MP.slot=m.s;MP.uid=m.u;MP.code=MP.typed;mpDigits($('dCode'),MP.code);mpTint(m.s);mpView('lobby');
+    for(let i=0;i<10;i++)setTimeout(()=>mpPut(l,{k:'ping',t:mpNow()}),i*70);if(navigator.vibrate)try{navigator.vibrate([20,40,20]);}catch(e){}
+    setTimeout(()=>{if(MP.peer&&MP.links.includes(l))try{MP.peer.disconnect();}catch(e){}},1500);}   // linked: no need for the meeting point any more
+  else if(m.k==='ros'&&Array.isArray(m.p)){MP.ros=m.p.slice(0,SLOTS).filter(p=>p&&p.s>=0&&p.s<SLOTS).map(p=>({s:p.s|0,u:p.u|0,n:mpClean(p.n),w:p.w|0,ok:p.ok?1:0}));MP.busy=!!m.b;mpRiders();mpLobby();mpVerdict();mpButtons();}
+  else if(m.k==='start'&&Number.isFinite(m.at)&&Array.isArray(m.g))mpStart(m.at,m.g,m.r);
+  else if(m.k==='fin'&&Number.isFinite(m.t)&&m.r===MP.race)mpFin(m.s,m.t);
+  else if(m.k==='bump')mpFelt(m.from,m);}
+function mpWelcome(l,m){
+  if(m.b!==BUILD){mpPut(l,{k:'no',why:'version'});return;}
+  const used=MP.ros.map(p=>p.s),free=[1,2,3].filter(s=>!used.includes(s)),s=free.find(q=>!MP.busy||!MP.grid.includes(q))||free[0];
+  if(!s){mpPut(l,{k:'no',why:'full'});return;}
+  l.slot=s;MP.uids=(MP.uids||1)+1;MP.ros.push({s,u:MP.uids,n:mpClean(m.n,mpFunName()),w:0,ok:0});MP.ros.sort((a,b)=>a.s-b.s);mpPut(l,{k:'welcome',s,u:MP.uids});mpRoster();if(navigator.vibrate)try{navigator.vibrate(25);}catch(e){}}
+function mpRoster(){mpAll({k:'ros',p:MP.ros,b:MP.busy});mpRiders();mpLobby();mpVerdict();mpButtons();}   // only on the creator's phone
+function mpCut(l){const i=MP.links.indexOf(l);if(i<0)return;MP.links.splice(i,1);try{l.c.close();}catch(e){}
+  if(MP.host){if(l.slot){MP.ros=MP.ros.filter(p=>p.s!==l.slot);mpDone();mpRoster();}return;}
+  if(MP.slot<0){mpJoinFail('Could not join. Try again.');return;}
+  if(MP.view||!MP.live)mpJoinFail('The lobby closed');else mpAlone();}
+function mpAlone(){for(const p of MP.ros)if(p.s!==MP.slot)MP.was[p.s]=p;MP.ros=MP.ros.filter(p=>p.s===MP.slot);mpVerdict();mpButtons();}
+// ---- the other riders: one bike per slot, built when they join so the race itself never waits for it
+function mpRiders(){for(const p of MP.ros){MP.was[p.s]=p;if(p.s===MP.slot)continue;let r=MP.rd[p.s];
+    if(!r||r.uid!==p.u){const old=r;r=MP.rd[p.s]={uid:p.u,last:null,ride:null,hist:[],err:[0,0,0],bumpT:0,hitT:-1e9,fin:null,bike:old?old.bike:null};if(MP.live)MP.grid=MP.grid.filter(s=>s!==p.s);}
+    if(!r.bike){r.bike=makeRider(false,true);r.bike.group.visible=false;r.bike.mats[6].color.set(COL[p.s][0]);r.bike.mats[9].color.set(COL[p.s][0]);r.bike.mats[13].color.set(COL[p.s][1]);}
+    const t=$('tags').children[p.s];if(t.textContent!==p.n)t.textContent=p.n;t.style.setProperty('--c',COL[p.s][0]);r.tag=t;}}
+// your own jersey takes your lobby colour too, so "the red one" means the same rider to everybody
+const TINT={};function mpTint(s){if(MP.tint===s||!player)return;MP.tint=s;for(const i of [6,9]){const m=player.mats[i],k=i+':'+s;if(!TINT[i+':0'])TINT[i+':0']=m.map;
+    if(!TINT[k]){const src=TINT[i+':0'].image,c=document.createElement('canvas');c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.drawImage(src,0,0);const D=g.getImageData(0,0,c.width,c.height),d=D.data,h=parseInt(COL[s][0].slice(1),16),q=[h>>16,h>>8&255,h&255];
+      for(let p=0;p<d.length;p+=4){const r=d[p],mx=Math.max(d[p+1],d[p+2]);if(mx-r>40&&Math.abs(d[p+1]-d[p+2])<60){const f=mx/179;d[p]=Math.min(255,q[0]*f);d[p+1]=Math.min(255,q[1]*f);d[p+2]=Math.min(255,q[2]*f);}}   // only the teal cloth
+      g.putImageData(D,0,0);const t=TINT[i+':0'].clone();t.image=c;t.source=new THREE.Source(c);t.needsUpdate=true;TINT[k]=t;}
+    m.map=TINT[k];}}
+// ---- lobby screen
+function mpLobby(){if(!MP.on)return;const list=$('dList');
+  for(let s=0;s<SLOTS;s++){const p=mpOf(s),row=list.children[s],me=s===MP.slot&&!!p,inp=row.querySelector('input'),nm=row.querySelector('span');
+    row.className='lr'+(p?'':' open')+(me?' me':'');row.style.setProperty('--c',COL[s][0]);inp.style.display=me?'':'none';nm.style.display=me?'none':'';
+    if(me&&document.activeElement!==inp)inp.value=p.n;nm.textContent=p?p.n:'Open spot';
+    row.querySelector('em').textContent=!p?'':[s===0?'host':'',p.w?'🏆'.repeat(Math.min(p.w,3))+(p.w>3?' '+p.w:''):''].filter(Boolean).join(' · ');
+    row.querySelector('.x').style.display=MP.host&&p&&s?'':'none';row.querySelector('.pen').style.display=me?'':'none';}
+  const n=MP.ros.length,ok=MP.ros.filter(p=>p.ok).length,b=$('goBtn');b.style.display=MP.host?'':'none';b.disabled=!(MP.host&&n>1&&ok===n&&MP.code);
+  if(MP.view!=='lobby'||!MP.code||MP.links.length+(MP.host?1:0)===0)return;
+  mpSay(MP.host?(n<2?'Your friends tap JOIN LOBBY and type this code':ok<n?'Syncing clocks…':n<SLOTS?`${n} riders in. Start now or wait for more`:'Full house. Go!'):MP.busy&&!MP.live?'A race is under way. You’re in the next one':`Waiting for ${mpName(0)} to start`,'');}
+function mpRename(v){const n=mpClean(v,mpFunName());MP.name=n;try{localStorage.setItem('goldenRidge.name',n);}catch(e){}const p=mpOf(MP.slot);if(p)p.n=n;if(MP.host)mpRoster();else{mpAll({k:'name',n});mpLobby();}}
+// ---- starting and finishing. Only the creator starts a race; everybody whose clock agrees is on the grid
+function mpGo(){if(!MP.host)return;const g=MP.ros.filter(p=>p.ok).map(p=>p.s);if(g.length<2)return;for(let i=g.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[g[i],g[j]]=[g[j],g[i]];}
+  const at=mpNow()+5600+900,r=(MP.race||0)+1;MP.busy=true;for(const l of MP.links)if(g.includes(l.slot))mpPut(l,{k:'start',at,g,r});mpStart(at,g,r);mpRoster();}
+function mpStart(goAt,g,race){
+  g=g.filter(s=>s>=0&&s<SLOTS);const at=g.indexOf(MP.slot);if(at<0)return;
+  MP.race=race;MP.live=true;MP.goAt=goAt;MP.myT=null;MP.grid=g;MP.dr=0;MP.lead=0;MP.sentT=0;MP.scored=false;MP.pack=[];
+  for(const s of g)if(MP.rd[s])Object.assign(MP.rd[s],{last:null,ride:null,hist:[],err:[0,0,0],bumpT:0,hitT:-1e9,fin:null});
+  if(MP.solo===undefined)MP.solo=ghostData;ghostData=null;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();mpSay('Get to the gate!','good');$('goBtn').disabled=true;
+  clearTimeout(MP.startT);MP.startT=setTimeout(()=>{if(!MP.live)return;mpView('');$('results').classList.add('hidden');$('menu').classList.add('hidden');resetRace();P.d=mpGate(at);P.y=surfaceY(P.s,P.d);
+    LOG.x.mp={riders:g.length,draft_s:0,draft_gain:0,bumps:[],felt:0,leads:0,rtt:MP.host?0:Math.round(MP.links[0]?MP.links[0].rtt:-1)};},Math.max(0,goAt-MP.off-5600-mpNow()));
 }
-function mpPing(){MP.pingN++;
-  if(MP.pingN<=12||MP.pingN%14===0)mpSend({k:'ping',t:mpNow()});
-  if(MP.conn&&MP.pingN>90&&mpNow()-MP.heard>7000)mpLost();}
-function mpMsg(m){if(!m||typeof m!=='object')return;MP.heard=mpNow();const now=MP.heard;
-  if(m.k==='ping')mpSend({k:'pong',t:m.t,u:now});
-  else if(m.k==='pong'){const r=now-m.t;if(r<MP.rtt){MP.rtt=r;MP.off=m.u+r/2-now;}   // the quickest round trip gives the truest clock
-    if(++MP.pongs===8){MP.synced=true;mpSend({k:'synced'});mpTry();}}
-  else if(m.k==='hello'){if(m.b!==BUILD){MP.bad=true;mpSay('Your phones have different versions. Close and reopen the game on both.','bad');}}
-  else if(m.k==='synced'){MP.frSynced=true;mpTry();}
-  else if(m.k==='again'){MP.fr=true;mpButtons();mpTry();}
-  else if(m.k==='start'&&typeof m.at==='number')mpStart(m.at-MP.off);
-  else if(m.k==='bump'){if(MP.live&&typeof m.j==='number')mpShove(clamp(m.j,-3.5,3.5),clamp(+m.v||0,-4,3),'felt');}
-  else if(m.k==='fin'&&typeof m.t==='number'){MP.rvT=m.t;mpVerdict();}
-  else if(m.k==='s'&&Array.isArray(m.a))mpState(m.a);
-  else if(m.k==='bye')mpLost();}
-// only the host starts races: the first one as soon as both clocks agree, the next ones when both have asked for a rematch
-function mpTry(){if(!MP.host||!MP.conn||MP.bad||!MP.synced||!MP.frSynced)return;if(MP.raced&&!(MP.me&&MP.fr))return;
-  MP.me=MP.fr=false;const go=mpNow()+5600+900;mpSend({k:'start',at:go});mpStart(go);}
-function mpStart(goAt){
-  MP.raced=true;MP.me=MP.fr=false;MP.live=true;MP.goAt=goAt;MP.myT=MP.rvT=null;MP.scored=false;MP.last=null;MP.hist=[];MP.err=null;MP.dr=0;MP.bumpT=0;MP.lead=0;MP.ride=null;MP.sentT=0;
-  if(MP.solo===undefined)MP.solo=ghostData;ghostData=null;
-  clearTimeout(MP.startT);MP.startT=setTimeout(()=>{$('duel').classList.add('hidden');$('results').classList.add('hidden');$('menu').classList.add('hidden');resetRace();P.d=MP.host?-1.15:1.15;P.y=surfaceY(P.s,P.d);LOG.x.mp={draft_s:0,draft_gain:0,bumps:[],felt:0,leads:0,rtt:Math.round(MP.rtt)};},Math.max(0,goAt-5600-mpNow()));
-}
-function mpLost(){const c=MP.conn;if(!c)return;MP.conn=null;try{c.close();}catch(e){}clearInterval(MP.pinger);MP.gone=true;
-  if(!MP.live||!$('duel').classList.contains('hidden')){clearTimeout(MP.startT);if(MP.live&&state==='menu'){MP.live=false;ghostData=MP.solo===undefined?ghostData:MP.solo;MP.solo=undefined;}
-    $('duel').classList.remove('linked');mpDrop();MP.on=false;$('duel').classList.add('hidden');mpOpen().then(()=>{if(MP.on)mpSay('Your friend dropped off. Connect again?','bad');});return;}
-  mpVerdict();mpButtons();}
-function mpDrop(){MP.conn=null;MP.fast=null;clearInterval(MP.pinger);clearTimeout(MP.joinT);clearTimeout(MP.startT);MP.out=null;const p=MP.peer;MP.peer=null;if(p)try{p.destroy();}catch(e){}
-  MP.synced=MP.frSynced=MP.raced=MP.bad=MP.gone=MP.me=MP.fr=false;try{MP.lock&&MP.lock.release();}catch(e){}MP.lock=null;}
-function mpLeave(){mpSend({k:'bye'});const c=MP.conn;MP.conn=null;setTimeout(()=>{try{c&&c.close();}catch(e){}},150);const p=MP.peer;MP.peer=null;setTimeout(()=>{try{p&&p.destroy();}catch(e){}},300);mpDrop();
-  MP.on=MP.live=false;if(MP.solo!==undefined){ghostData=MP.solo;MP.solo=undefined;}if(rival)rival.group.visible=false;
-  clearTimeout(resTimer);replayStop();$('duel').classList.add('hidden');$('results').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('playing','duel');ghost.group.visible=false;state='menu';mpButtons();}
-function mpButtons(){const a=$('againBtn'),d=MP.live;document.body.classList.toggle('duel',d);
-  $('leaveBtn').style.display=d?'':'none';a.classList.toggle('call',d&&!!MP.conn&&MP.fr&&!MP.me);
-  a.textContent=!d||!MP.conn?'RIDE AGAIN':MP.me?'WAITING FOR FRIEND…':MP.fr?'FRIEND IS READY · REMATCH':'REMATCH';}
-function mpVerdict(){if(!MP.live||MP.myT===null)return;const el=$('rPB'),dc=$('rDelta');dc.style.display='none';
-  if(MP.rvT===null){el.textContent=MP.conn?'🏁 FIRST TO THE LAKE · FRIEND STILL RIDING':'YOUR FRIEND DROPPED OUT';return;}
-  const m=MP.rvT-MP.myT,win=m>=0;if(!MP.scored){MP.scored=true;MP.score[win?0:1]++;}
-  el.textContent=(win?'🏆 YOU WIN':'BEATEN TO THE LAKE')+` · ${MP.score[0]}–${MP.score[1]}`;
-  dc.textContent=fmtD(-m);dc.className='dchip '+(win?'up':'dn');dc.style.display='';$('rBest').textContent=`Friend ${fmt(MP.rvT)}`;}
-function mpFinish(final){MP.myT=final;mpSend({k:'fin',t:final});
-  if(LOG){LOG.x.mp.rival=MP.rvT===null?null:r2(MP.rvT);LOG.x.mp.draft_s=r1(LOG.x.mp.draft_s);LOG.x.mp.draft_gain_kmh=r1(LOG.x.mp.draft_gain*3.6);delete LOG.x.mp.draft_gain;}}
+const mpGate=i=>(i-(MP.grid.length-1)/2)*2.1;
+function mpFinish(final){MP.myT=final;if(LOG){const X=LOG.x.mp;X.place=mpTable().findIndex(q=>q.s===MP.slot)+1;X.draft_s=r1(X.draft_s);X.draft_gain_kmh=r1(X.draft_gain*3.6);delete X.draft_gain;}
+  if(MP.host)mpFin(0,final);else mpAll({k:'fin',t:final,r:MP.race});}
+function mpFin(s,t){if(s!==MP.slot){const r=MP.rd[s];if(!r||!MP.grid.includes(s)||r.fin!==null)return;r.fin=t;}
+  if(MP.host){for(const l of MP.links)if(l.slot!==s)mpPut(l,{k:'fin',s,t,r:MP.race});if(mpDone())mpRoster();}mpVerdict();mpButtons();}
+function mpDone(){if(!MP.host||!MP.busy||mpTable().some(q=>q.t===null&&!q.gone))return false;   // the race is over when everyone still here is down: the winner gets the cup
+  MP.busy=false;const w=mpTable()[0],p=w&&w.t!==null&&mpOf(w.s);if(p&&MP.grid.length>1)p.w++;return true;}
+function mpTable(){return MP.grid.map(s=>{const me=s===MP.slot,r=MP.rd[s];return {s,me,t:me?MP.myT:r?r.fin:null,at:me?(MP.myT!==null?finishS:P.s):r&&r.ride?r.ride.s:0,gone:!me&&!mpOf(s)};})
+  .sort((a,b)=>a.t!==null||b.t!==null?(a.t??1e9)-(b.t??1e9):(a.gone-b.gone)||b.at-a.at);}
+const NTH=['','1ST','2ND','3RD','4TH'];
+function mpVerdict(){if(!MP.live||MP.myT===null)return;const T=mpTable(),i=T.findIndex(q=>q.me),el=$('rPB'),dc=$('rDelta'),box=$('rStand');
+  el.textContent=i===0?'🏆 YOU WIN':`${NTH[i+1]} PLACE`;const o=i?T[0]:T[1];dc.style.display=o&&o.t!==null?'':'none';if(o&&o.t!==null){dc.textContent=fmtD(MP.myT-o.t);dc.className='dchip '+(i?'dn':'up');}
+  box.innerHTML='';T.forEach((q,k)=>{const r=document.createElement('div');r.className=q.me?'me':'';r.style.setProperty('--c',COL[q.s][0]);
+    const p=mpOf(q.s);for(const [tag,t] of [['b',q.t!==null?k+1:'–'],['i',''],['span',mpName(q.s)+(p&&p.w?' 🏆'+p.w:'')],['u',q.t!==null?fmt(q.t):q.gone?'left':`${Math.max(0,(finishS-q.at)/1000).toFixed(1)} km to go`]]){const e=document.createElement(tag);e.textContent=t;r.appendChild(e);}box.appendChild(r);});
+  $('rBest').textContent='';}
+function mpButtons(){const a=$('againBtn'),d=MP.live,with_=MP.links.length>0&&MP.ros.length>1;document.body.classList.toggle('duel',d);$('leaveBtn').style.display=d?'':'none';$('leaveBtn').textContent=MP.links.length||MP.host?'LOBBY':'MENU';
+  const left=d&&MP.host?mpTable().filter(q=>q.t===null&&!q.gone).length:0;a.disabled=d&&(MP.host?with_&&left>0:MP.links.length>0);
+  a.textContent=!d||!MP.links.length&&!MP.host?'RIDE AGAIN':MP.host?(!with_?'BACK TO LOBBY':left?`${left} STILL RIDING`:'RACE AGAIN'):`WAITING FOR ${mpName(0).toUpperCase()}`;}
+function mpToLobby(){if(!MP.links.length&&!MP.host){mpLeave();return;}   // off the results, still together
+  clearTimeout(resTimer);replayStop();MP.live=false;$('results').classList.add('hidden');document.body.classList.remove('playing','duel');mpHide();state='menu';mpView('lobby');mpLobby();mpButtons();}
+function mpHide(){for(const r of MP.rd)if(r&&r.bike){r.bike.group.visible=false;mpTag(r,0);}}
+function mpDrop(){MP.on=false;clearTimeout(MP.joinT);clearTimeout(MP.startT);const ls=MP.links||[],p=MP.peer;for(const l of ls)mpPut(l,{k:'bye'});MP.links=[];MP.out=null;MP.peer=null;
+  setTimeout(()=>{for(const l of ls)try{l.c.close();}catch(e){}if(p)try{p.destroy();}catch(e){}},250);
+  MP.ready=MP.synced=MP.busy=false;MP.slot=-1;MP.off=0;MP.ros=[];MP.was={};MP.grid=[];MP.pongs=0;MP.tick=mpNow();MP.race=0;for(const r of MP.rd)if(r)r.uid=-1;try{MP.lock&&MP.lock.release();}catch(e){}MP.lock=null;}
+function mpLeave(){mpDrop();mpTint(0);MP.sess=(MP.sess||0)+1;MP.live=false;MP.dr=0;if(MP.solo!==undefined){ghostData=MP.solo;MP.solo=undefined;}mpHide();
+  clearTimeout(resTimer);replayStop();mpView('');$('results').classList.add('hidden');$('menu').classList.remove('hidden');document.body.classList.remove('playing','duel');ghost.group.visible=false;$('delta').style.display='none';state='menu';mpButtons();}
 
-// ---- what we tell the other phone, ~30 times a second
+// ---- what we tell the others, ~30 times a second: [slot, race clock, s, d, y, heading, pitch, roll, yaw, crash z, crash x, lift, speed, climb, steer, flags]
 const MPF={air:1,crash:2,inv:4,boost:8,pedal:16,tuck:32,done:64};
-function mpTell(){const f=MP.fast,now=mpNow();if(!MP.conn||now-MP.sentT<30)return;
+function mpShip(l,a){const f=l.f;if(f&&f.readyState==='open'){if(f.bufferedAmount<900)try{f.send(a);}catch(e){}}}
+function mpTell(){const now=mpNow();if(!MP.links.length||now-MP.sentT<30)return;MP.sentT=now;
   const fl=(P.air?MPF.air:0)|(state==='crash'?MPF.crash:0)|(P.inv>0?MPF.inv:0)|(P.boostT>0?MPF.boost:0)|(P.pedal?MPF.pedal:0)|(P.tuck?MPF.tuck:0)|(state==='finished'?MPF.done:0);
-  const a=new Float32Array([mpT(),P.s,P.d,P.y,P.h,P.pitch,P.roll,P.yaw,P.cz,P.cx,P.lift-P.susp*.45,P.v,P.vy,steer,fl]);
-  if(f&&f.readyState==='open'){if(f.bufferedAmount<600){MP.sentT=now;try{f.send(a);}catch(e){}}}else if(now-MP.sentT>60){MP.sentT=now;mpSend({k:'s',a:[...a]});}}
-function mpGuess(k,T){const g=clamp(T-k[0],0,.4),v=k[14]&MPF.crash?k[11]*.5:k[11],s=clamp(k[1]+v*Math.cos(k[4])*g,0,L-3),d=k[2]+k[11]*Math.sin(k[4])*g,gy=groundAt(s,d);
-  return [s,d,k[14]&MPF.air?Math.max(gy,k[3]+k[12]*g-.5*G0*g*g):gy];}
-function mpState(a){if(!MP.live||a.length<15)return;for(let i=0;i<15;i++)if(!Number.isFinite(a[i]))return;MP.heard=mpNow();
-  if(MP.last&&a[0]<=MP.last[0])return;if(a[0]>mpT()+1||a[0]<-9)return;   // late, or from the previous race
-  const old=MP.ride;MP.last=a;if(a[0]>=0)MP.hist.push(a);
-  if(old){const g=mpGuess(a,mpT());MP.err=Math.abs(old.s-g[0])<9?[old.s-g[0],old.d-g[1],old.y-g[2]]:[0,0,0];}}
-// ---- each frame: where is the other rider, am I in their wake, did we touch
+  const a=new Float32Array([MP.slot,mpT(),P.s,P.d,P.y,P.h,P.pitch,P.roll,P.yaw,P.cz,P.cx,P.lift-P.susp*.45,P.v,P.vy,steer,fl]);
+  for(const l of MP.links)if(!MP.host||MP.grid.includes(l.slot))mpShip(l,a);}
+function mpGuess(k,T){const g=clamp(T-k[1],0,.4),v=k[15]&MPF.crash?k[12]*.5:k[12],s=clamp(k[2]+v*Math.cos(k[5])*g,0,L-3),d=k[3]+k[12]*Math.sin(k[5])*g,gy=groundAt(s,d);
+  return [s,d,k[15]&MPF.air?Math.max(gy,k[4]+k[13]*g-.5*G0*g*g):gy];}
+function mpState(l,a){if(!MP.links.includes(l))return;l.heard=mpNow();for(let i=0;i<16;i++)if(!Number.isFinite(a[i])||Math.abs(a[i])>1e5)return;
+  if(MP.host){if(!l.slot)return;a[0]=l.slot;for(const o of MP.links)if(o!==l&&MP.grid.includes(o.slot))mpShip(o,a);}   // the creator passes it straight on
+  const r=MP.rd[a[0]];if(!MP.live||!r||a[0]===MP.slot||!MP.grid.includes(a[0]))return;
+  if(r.last&&a[1]<=r.last[1])return;if(a[1]>mpT()+1||a[1]<-9)return;   // late, or from the previous race
+  const old=r.ride;r.last=a;if(a[1]>=0)r.hist.push(a);
+  if(old){const g=mpGuess(a,mpT());r.err=Math.abs(old.s-g[0])<9?[old.s-g[0],old.d-g[1],old.y-g[2]]:[0,0,0];}}
+// ---- each frame: where are the others, am I in someone's wake, did we touch
 function mpStep(dt){
-  mpTell();const k=MP.last,T=mpT();MP.near=0;
-  if(!k||RP.on){MP.dr=0;return;}
-  const age=T-k[0],[gs,gd,gy]=mpGuess(k,T),fade=Math.exp(-dt*11),e=MP.err||(MP.err=[0,0,0]);for(let i=0;i<3;i++)e[i]*=fade;
-  const r=MP.ride||(MP.ride={pitch:k[5],roll:k[6],yaw:k[7],h:k[4],cz:0,cx:0,lift:0,steer:0,op:0,crank:0});
-  r.s=gs+e[0];r.d=gd+e[1];r.y=gy+e[2];r.v=k[11];r.fl=k[14];r.age=age;const q=1-Math.exp(-dt*22);
-  for(const [n,i] of [['h',4],['pitch',5],['roll',6],['yaw',7],['cz',8]])r[n]+=angDiff(k[i],r[n])*q;for(const [n,i] of [['cx',9],['lift',10],['steer',13]])r[n]+=(k[i]-r[n])*q;
-  const ds=r.s-P.s,dd=P.d-r.d,racing=state==='race',here=age<1.2&&!!MP.conn;
-  // slipstream: a hole in the air behind the rider ahead. Longer the faster you both go; drag itself grows with v², so it pays most at speed.
-  const reach=8+.4*Math.max(P.v,r.v),wake=racing&&here&&!(r.fl&MPF.crash)&&ds>1.2&&Math.abs(P.y-r.y)<3.5+ds*.35?(1-smoothstep(reach*.35,reach,ds))*(1-smoothstep(.7,1.7+ds*.035,Math.abs(dd))):0;
-  MP.dr+=(wake-MP.dr)*Math.min(1,dt*(wake>MP.dr?3.5:5));if(MP.dr<.01)MP.dr=0;
-  if(LOG&&LOG.x.mp&&racing){if(MP.dr>.3)LOG.x.mp.draft_s+=dt;const ld=Math.sign(ds);if(Math.abs(ds)>1.5&&ld!==MP.lead){if(MP.lead)LOG.x.mp.leads++;MP.lead=ld;}}
-  // contact
-  MP.bumpT=Math.max(0,MP.bumpT-dt);
-  const open=(fl,s)=>!(fl&(MPF.air|MPF.crash|MPF.inv|MPF.done))&&!onBridge(s);
-  if(racing&&here&&age<.35&&T>1.5&&!P.air&&P.inv<=0&&!lipAhead()&&open(r.fl,r.s)&&!onBridge(P.s)&&Math.abs(ds)<1.75&&Math.abs(dd)<.78){
-    const side=Math.abs(dd)>.04?Math.sign(dd):(MP.host?-1:1),mine=-P.v*Math.sin(P.h)*side,theirs=r.v*Math.sin(r.h)*side,close=Math.max(0,mine+theirs);
-    P.d+=side*Math.min((.78-Math.abs(dd))*.5,dt*2.4);   // shoulders don't overlap: ease apart
-    if(MP.bumpT<=0){MP.bumpT=.4;
-      const nose=Math.abs(ds)>1.05&&Math.abs(dd)<.5;let j,v=0,jr,vr=0;
-      if(nose){const rel=ds>0?P.v-r.v:r.v-P.v,c=Math.max(0,rel),hit=Math.min(4,.5+.55*c),push=Math.min(2.5,.3+.4*c);j=side*.45;jr=-side*.45;if(ds>0){v=-hit;vr=push;}else{v=push;vr=-hit;}}   // wheel to wheel: the one behind pays, the one ahead gets the shove
-      else{const drive=mine>=theirs;j=side*Math.min(3.2,.8+close*(drive?.55:1.05));jr=-side*Math.min(3.2,.8+close*(drive?1.05:.55));}   // shoulder to shoulder: whoever leans in moves less
-      mpShove(j,v,nose?'wheel':'side');mpSend({k:'bump',j:r2(jr),v:r2(vr)});}}
+  mpTell();if(RP.on){MP.dr=0;MP.pack=[];return;}
+  const T=mpT(),racing=state==='race';let wake=0,ahead=0;MP.pack=[];MP.pull=null;
+  for(const slot of MP.grid){const o=MP.rd[slot];if(slot===MP.slot||!o||!o.last)continue;
+    const k=o.last,age=T-k[1],[gs,gd,gy]=mpGuess(k,T),fade=Math.exp(-dt*11),e=o.err;for(let i=0;i<3;i++)e[i]*=fade;
+    const r=o.ride||(o.ride={pitch:k[6],roll:k[7],yaw:k[8],h:k[5],cz:0,cx:0,lift:0,steer:0,op:0,crank:0});
+    r.s=gs+e[0];r.d=gd+e[1];r.y=gy+e[2];r.v=k[12];r.fl=k[15];r.age=age;const q=1-Math.exp(-dt*22);
+    for(const [n,i] of [['h',5],['pitch',6],['roll',7],['yaw',8],['cz',9]])r[n]+=angDiff(k[i],r[n])*q;for(const [n,i] of [['cx',10],['lift',11],['steer',14]])r[n]+=(k[i]-r[n])*q;
+    const ds=r.s-P.s,dd=P.d-r.d;r.here=age<1.2&&!!mpOf(slot)&&MP.links.length>0;if(!r.here)continue;
+    MP.pack.push(o);if(ds>0)ahead++;
+    // slipstream: a hole in the air behind the rider ahead. Longer the faster you both go; drag itself grows with v², so it pays most at speed.
+    const reach=8+.4*Math.max(P.v,r.v),w=racing&&!(r.fl&(MPF.crash|MPF.done))&&ds>1.2&&Math.abs(P.y-r.y)<3.5+ds*.35?(1-smoothstep(reach*.35,reach,ds))*(1-smoothstep(.7,1.7+ds*.035,Math.abs(dd))):0;
+    if(w>wake){wake=w;MP.pull=o;}
+    // contact
+    o.bumpT=Math.max(0,o.bumpT-dt);
+    const open=!(r.fl&(MPF.air|MPF.crash|MPF.inv|MPF.done))&&!onBridge(r.s);
+    if(racing&&open&&age<.35&&T>1.5&&!P.air&&P.inv<=0&&!lipAhead()&&!onBridge(P.s)&&Math.abs(ds)<1.75&&Math.abs(dd)<.78){
+      const side=Math.abs(dd)>.04?Math.sign(dd):(MP.slot<slot?-1:1),mine=-P.v*Math.sin(P.h)*side,theirs=r.v*Math.sin(r.h)*side,close=Math.max(0,mine+theirs);
+      P.d+=side*Math.min((.78-Math.abs(dd))*.5,dt*2.4);   // shoulders don't overlap: ease apart
+      if(o.bumpT<=0){
+        const nose=Math.abs(ds)>1.05&&Math.abs(dd)<.5;let j,v=0,jr,vr=0;
+        if(nose){const rel=ds>0?P.v-r.v:r.v-P.v,c=Math.max(0,rel),hit=Math.min(4,.5+.55*c),push=Math.min(2.5,.3+.4*c);j=side*.45;jr=-side*.45;if(ds>0){v=-hit;vr=push;}else{v=push;vr=-hit;}}   // wheel to wheel: the one behind pays, the one ahead gets the shove
+        else{const drive=mine>=theirs;j=side*Math.min(3.2,.8+close*(drive?.55:1.05));jr=-side*Math.min(3.2,.8+close*(drive?1.05:.55));}   // shoulder to shoulder: whoever leans in moves less
+        o.bumpT=.4;o.hitT=mpNow();mpShove(j,v,nose?'wheel':'side');const m={k:'bump',to:slot,from:MP.slot,j:r2(jr),v:r2(vr)};
+        if(MP.host)mpPut(MP.links.find(x=>x.slot===slot),m);else mpAll(m);}}}
+  MP.dr+=(wake-MP.dr)*Math.min(1,dt*(wake>MP.dr?3.5:5));if(MP.dr<.01)MP.dr=0;MP.ahead=ahead;
+  if(LOG&&LOG.x.mp&&racing){if(MP.dr>.3)LOG.x.mp.draft_s+=dt;if(T>2&&ahead!==MP.lead&&(MP.leadT=(MP.leadT||0)+dt)>.3){LOG.x.mp.leads++;MP.lead=ahead;MP.leadT=0;}else if(ahead===MP.lead)MP.leadT=0;}
 }
+// the other phone saw us touch: take its word, unless we already felt the same bump
+function mpFelt(slot,m){const o=MP.rd[slot];if(!MP.live||!o||!Number.isFinite(m.j)||!Number.isFinite(m.v)||mpNow()-o.hitT<350)return;o.hitT=mpNow();o.bumpT=.4;if(LOG&&LOG.x.mp&&LOG.x.mp.felt!==undefined)LOG.x.mp.felt++;mpShove(clamp(m.j,-3.5,3.5),clamp(m.v,-4,3),'felt');}
 // a shove turns into sideways speed: you have to steer out of it yourself
-function mpShove(j,v,kind){if(state!=='race'||P.air||P.inv>0)return;if(kind==='felt'){if(MP.feltT&&mpNow()-MP.feltT<350)return;if(LOG&&LOG.x.mp)LOG.x.mp.felt++;MP.bumpT=.4;}
-  MP.feltT=mpNow();P.h+=clamp(j/Math.max(P.v,7),-.2,.2);P.v=Math.max(2,P.v+v);P.suspV-=.7;P.twitch=.25;const hard=clamp(Math.abs(j)/3+Math.abs(v)*.12,.25,1);
-  shake=Math.max(shake,.3+.5*hard);MP.hit=hard;P.lean+=Math.sign(j)*.22*hard;
+function mpShove(j,v,kind){if(state!=='race'||P.air||P.inv>0)return;
+  P.h+=clamp(j/Math.max(P.v,7),-.2,.2);P.v=Math.max(2,P.v+v);P.suspV-=.7;P.twitch=.25;const hard=clamp(Math.abs(j)/3+Math.abs(v)*.12,.25,1);
+  shake=Math.max(shake,.3+.5*hard);P.lean+=Math.sign(j)*.22*hard;
   const t=sampleTrack(P.s),sd=-Math.sign(j)*.4,x=t.x+t.rx*(P.d+sd),z=t.z+t.rz*(P.d+sd);
   for(let i=0;i<10+14*hard;i++){const a=Math.random()*6.283,w=1+Math.random()*2.6*hard;spawn(x,P.y+.35+Math.random()*.6,z,Math.cos(a)*w+t.fx*P.v*.6,.8+Math.random()*2,Math.sin(a)*w+t.fz*P.v*.6,.4+Math.random()*.35,.16+Math.random()*.16,.86,.72,.5,.6);}
   if(navigator.vibrate)try{navigator.vibrate(Math.round(20+40*hard));}catch(e){}blip(90,.12,'square',.08,.6);
   logEv('bump',kind,r1(j),r1(v*3.6));if(LOG&&LOG.x.mp&&LOG.x.mp.bumps.length<40)LOG.x.mp.bumps.push([Math.round(P.s),kind,r1(j),r1(v*3.6)]);}
 const mpAt=(l,s,ks,kt)=>{let lo=0,hi=l.length-1;if(hi<1||s<=ks(l[0]))return null;if(s>=ks(l[hi]))return kt(l[hi],hi);while(hi-lo>1){const m=(lo+hi)>>1;if(ks(l[m])<s)lo=m;else hi=m;}const a=ks(l[lo]),b=ks(l[hi]);return lerp(kt(l[lo],lo),kt(l[hi],hi),b>a?(s-a)/(b-a):0);};
 function mpMyTimeAt(s){let lo=0,hi=rec.length/STRIDE-1;if(hi<1)return null;while(hi-lo>1){const m=(lo+hi)>>1;if(rec[m*STRIDE]<s)lo=m;else hi=m;}const a=rec[lo*STRIDE],b=rec[hi*STRIDE];return (lo+(b>a?clamp((s-a)/(b-a),0,1):0))/HZ;}
-function mpDraw(dt){if(!rival)return;const G=rival.group;
-  if(!MP.live||state==='menu'||state==='loading'){G.visible=false;return;}
-  if(RP.on){const H=MP.hist,n=H.length;if(n<20){G.visible=false;return;}   // the time-lapse replays both of you
-    let lo=0,hi=n-1;const t=Math.min(RP.t,H[n-1][0]);while(hi-lo>1){const m=(lo+hi)>>1;if(H[m][0]<t)lo=m;else hi=m;}const a=H[lo],b=H[hi],u=clamp((t-a[0])/Math.max(.001,b[0]-a[0]),0,1),v=i=>lerp(a[i],b[i],u),w=i=>a[i]+angDiff(b[i],a[i])*u;
-    G.visible=true;mpFade(1);poseRider(rival,v(1),v(2),v(3),w(4),w(5),w(6),w(7),w(8),v(9),v(10));return;}
-  const r=MP.ride;if(!r){const s=4,d=MP.host?1.15:-1.15;G.visible=state==='countdown';mpFade(1);poseRider(rival,s,d,surfaceY(s,d),0,-Math.atan(sampleTrack(s).g),0,0,0,0,0);return;}
-  const ds=r.s-P.s,gone=!MP.conn||r.age>1.5;
+function mpDraw(dt){if(!MP.live||state==='menu'||state==='loading'){mpHide();return;}
+  MP.grid.forEach((slot,i)=>{const o=MP.rd[slot];if(slot!==MP.slot&&o&&o.bike)mpDrawOne(o,i,slot,dt);});
+  for(let s=0;s<SLOTS;s++)if(!MP.grid.includes(s)&&MP.rd[s]&&MP.rd[s].bike){MP.rd[s].bike.group.visible=false;mpTag(MP.rd[s],0);}}
+function mpShadow(o,on){if(o.sh===on)return;o.sh=on;o.bike.group.traverse(m=>{if(m.isMesh)m.castShadow=on;});}
+// names are plain page text pinned over the riders: the painting would smear them
+const _tv=new THREE.Vector3();function mpTag(o,op){const t=o.tag,g=o.bike.group;if(!t)return;_tv.copy(g.position);_tv.y+=2.15;_tv.project(camera);const v=op>.05&&_tv.z<1&&Math.abs(_tv.x)<1.05;
+  const q=v?op.toFixed(2):'0';if(t._q!==q){t._q=q;t.style.opacity=q;}if(v)t.style.transform=`translate(${((_tv.x*.5+.5)*innerWidth).toFixed(1)}px,${((.5-_tv.y*.5)*innerHeight).toFixed(1)}px) translate(-50%,-100%)`;}
+function mpDrawOne(o,i,slot,dt){const B=o.bike,G=B.group;
+  if(RP.on){const H=o.hist,n=H.length;if(n<20){G.visible=false;mpTag(o,0);return;}   // the time-lapse replays everybody
+    let lo=0,hi=n-1;const t=Math.min(RP.t,H[n-1][1]);while(hi-lo>1){const m=(lo+hi)>>1;if(H[m][1]<t)lo=m;else hi=m;}const a=H[lo],b=H[hi],u=clamp((t-a[1])/Math.max(.001,b[1]-a[1]),0,1),v=i=>lerp(a[i],b[i],u),w=i=>a[i]+angDiff(b[i],a[i])*u;
+    G.visible=true;mpFade(B,1);mpTag(o,.85);poseRider(B,v(2),v(3),v(4),w(5),w(6),w(7),w(8),w(9),v(10),v(11));return;}
+  const r=o.ride;if(!r){const s=4,d=mpGate(i);G.visible=state==='countdown';mpFade(B,1);mpShadow(o,true);mpTag(o,.95);poseRider(B,s,d,surfaceY(s,d),0,-Math.atan(sampleTrack(s).g),0,0,0,0,0);return;}
+  const ds=r.s-P.s;
   // never let them hide the trail: see-through while they overlap you or sit between you and the camera
-  let op=gone?0:1;if(!gone&&state!=='countdown'){const lat=Math.abs(r.d-P.d);if(ds<-.9)op=lerp(.22,1,smoothstep(1.4,3.2,lat));else if(lat<.6&&ds<1.1)op=.5;}
+  let op=r.age>1.5||!mpOf(slot)?0:1;if(op&&state!=='countdown'){const lat=Math.abs(r.d-P.d);if(ds<-.9)op=lerp(.22,1,smoothstep(1.4,3.2,lat));else if(lat<.6&&ds<1.1)op=.5;}
   if((r.fl&MPF.inv)&&Math.floor(gt*14)%2===0)op*=.35;
-  r.op+=(op-r.op)*Math.min(1,dt*7);G.visible=r.op>.03&&ds>-40;if(!G.visible)return;mpFade(r.op);
-  poseRider(rival,r.s,r.d,r.y,r.h,r.pitch,r.roll,r.yaw,r.cz,r.cx,r.lift);
-  for(const w of rival.wheels)w.rotation.x+=r.v*dt/.38;if(r.fl&MPF.pedal)r.crank+=dt*(7+Math.min(5,r.v*.25));const tq=r.fl&MPF.tuck?1:0;r.tq=(r.tq||0)+(tq-(r.tq||0))*Math.min(1,dt*5);
-  animRider(rival,r.crank,-r.steer*(.05+.3/(1+r.v*.2)),(r.fl&MPF.air?.06:0)-r.tq*.11,r.tq*.05,.12+r.tq*.3,0);
+  r.op+=(op-r.op)*Math.min(1,dt*7);G.visible=r.op>.03&&ds>(state==='countdown'?-40:-9)&&ds<320;if(!G.visible){mpTag(o,0);return;}mpFade(B,r.op);mpShadow(o,Math.abs(ds)<28);
+  mpTag(o,r.op*(state==='countdown'?.9:.85*smoothstep(6,11,ds)*(1-smoothstep(60,90,ds))));
+  poseRider(B,r.s,r.d,r.y,r.h,r.pitch,r.roll,r.yaw,r.cz,r.cx,r.lift);if(ds>130)return;
+  for(const w of B.wheels)w.rotation.x+=r.v*dt/.38;if(r.fl&MPF.pedal)r.crank+=dt*(7+Math.min(5,r.v*.25));const tq=r.fl&MPF.tuck?1:0;r.tq=(r.tq||0)+(tq-(r.tq||0))*Math.min(1,dt*5);
+  animRider(B,r.crank,-r.steer*(.05+.3/(1+r.v*.2)),(r.fl&MPF.air?.06:0)-r.tq*.11,r.tq*.05,.12+r.tq*.3,0);
   if(Math.abs(ds)<45&&!(r.fl&(MPF.air|MPF.done))&&r.v>4){const g=G.position,t=sampleTrack(r.s);
     if(Math.random()<dt*(10+r.v))spawn(g.x-t.fx*.7+(Math.random()-.5)*.3,r.y+.08,g.z-t.fz*.7+(Math.random()-.5)*.3,-t.fx*r.v*.1,Math.random()*.9,-t.fz*r.v*.1,.7+Math.random()*.5,.3+Math.random()*.3,.82,.7,.54,.16);
     if(r.fl&MPF.boost)spawn(g.x-t.fx*.9,r.y+.5+Math.random()*.6,g.z-t.fz*.9,-t.fx*3,Math.random()*1.5,-t.fz*3,.35,.18+Math.random()*.15,1,.55+Math.random()*.35,.15,.55,1);
     // the wake: leaves and dust tumble along in the still air behind them while you sit in it
-    if(MP.dr>.25&&Math.random()<dt*26*MP.dr){const u=Math.random()*Math.max(2,ds-1),a=Math.random()*6.283,c=sampleTrack(P.s+u+1),dl=lerp(P.d,r.d,u/Math.max(2,ds));spawn(c.x+c.rx*(dl+Math.cos(a)*.75),P.y+.8+Math.sin(a)*.6,c.z+c.rz*(dl+Math.cos(a)*.75),c.fx*P.v*.82-c.rx*Math.sin(a)*1.6,Math.cos(a)*1.4,c.fz*P.v*.82-c.rz*Math.sin(a)*1.6,.55+Math.random()*.4,.09+Math.random()*.07,.98,.86,.55,.6,0);}}}
-function mpFade(o){for(const m of rival.mats){m.opacity=o;m.depthWrite=o>.6;}}
-function mpHud(){   // gap in seconds, same pill as the ghost; a soft light at the bottom edge when someone sits on your wheel
-  const r=MP.ride,el=$('delta'),tl=$('tailer');let on=0;
-  if(r&&MP.conn&&(state==='race'||state==='crash')&&clock>2){const T=clock,ahead=r.s>P.s,x=ahead?mpAt(MP.hist,P.s,a=>a[1],a=>a[0]):mpMyTimeAt(r.s);
-    if(x!==null&&Math.abs(r.s-P.s)>.8){const g=ahead?Math.max(0,T-x):-Math.max(0,T-x);el.style.display='block';el.textContent=fmtD(g);el.className='pill '+(g<=0?'ahead':'behind');}
-    const ds=P.s-r.s;if(ds>.5&&ds<14&&!(r.fl&MPF.crash)){on=1-ds/14;tl.style.left=(50+clamp((r.d-P.d)*13,-38,38)).toFixed(0)+'%';}}
-  else if(!MP.conn)el.style.display='none';
+    if(MP.pull===o&&MP.dr>.25&&Math.random()<dt*26*MP.dr){const u=Math.random()*Math.max(2,ds-1),a=Math.random()*6.283,c=sampleTrack(P.s+u+1),dl=lerp(P.d,r.d,u/Math.max(2,ds));spawn(c.x+c.rx*(dl+Math.cos(a)*.75),P.y+.8+Math.sin(a)*.6,c.z+c.rz*(dl+Math.cos(a)*.75),c.fx*P.v*.82-c.rx*Math.sin(a)*1.6,Math.cos(a)*1.4,c.fz*P.v*.82-c.rz*Math.sin(a)*1.6,.55+Math.random()*.4,.09+Math.random()*.07,.98,.86,.55,.6,0);}}}
+function mpFade(B,o){for(const m of B.mats){m.opacity=o;m.depthWrite=o>.6;}}
+function mpHud(){   // your place, and the gap in seconds to the rider ahead (to the one behind if you lead); a soft light at the bottom edge when someone sits on your wheel
+  const el=$('delta'),tl=$('tailer');let on=0;
+  if(MP.pack.length&&(state==='race'||state==='crash')&&clock>2){let near=null;for(const o of MP.pack){const d=o.ride.s-P.s;if(MP.ahead?d>0&&(!near||o.ride.s<near.ride.s):!near||o.ride.s>near.ride.s)near=o;
+      if(d<-.5&&d>-14&&!(o.ride.fl&MPF.crash)&&1+d/14>on){on=1+d/14;tl.style.left=(50+clamp((o.ride.d-P.d)*13,-38,38)).toFixed(0)+'%';tl.style.setProperty('--c',COL[MP.rd.indexOf(o)][0]);}}
+    if(near){const a=MP.ahead>0,x=a?mpAt(near.hist,P.s,q=>q[2],q=>q[1]):mpMyTimeAt(near.ride.s),g=x===null?0:Math.max(0,clock-x)*(a?1:-1);
+      el.style.display='block';el.textContent=`${MP.ahead+1}/${MP.pack.length+1}  ${fmtD(g)}`;el.className='pill '+(a?'behind':'ahead');}}
+  else if(!MP.pack.length&&!RP.on)el.style.display='none';
+  if(MP.live&&MP.myT!==null&&mpTable().some(q=>q.t===null&&!q.gone)&&mpNow()-(MP.vT||0)>900){MP.vT=mpNow();mpVerdict();}
   const o=(on*.9).toFixed(1);if(o!==MP._o){MP._o=o;tl.style.opacity=o;}
   const w=MP.dr>.35;if(w!==MP._w){MP._w=w;$('speedo').classList.toggle('draft',w);$('speed').classList.toggle('draft',w);}}
-$('duelBtn').onclick=()=>{tiltN=null;initAudio();mpOpen();};$('dBack').onclick=mpLeave;$('leaveBtn').onclick=mpLeave;
+for(const [id,h] of [['makeBtn',true],['joinBtn',false]])$(id).onclick=()=>{tiltN=null;initAudio();mpOpen(h);};
+$('dBack').onclick=mpLeave;$('leaveBtn').onclick=mpToLobby;$('goBtn').onclick=mpGo;
 for(const k of ['1','2','3','4','5','6','7','8','9','','0','del']){const b=document.createElement('button');b.textContent=k==='del'?'⌫':k;if(k)b.onpointerdown=e=>{e.preventDefault();mpKey(k);};else b.style.visibility='hidden';$('dPad').appendChild(b);}
-addEventListener('keydown',e=>{if($('duel').classList.contains('hidden'))return;if(/^[0-9]$/.test(e.key))mpKey(e.key);else if(e.key==='Backspace')mpKey('del');});
-addEventListener('pagehide',()=>mpSend({k:'bye'}));
+for(let s=0;s<SLOTS;s++){const r=document.createElement('div');r.innerHTML='<i></i><input maxlength="18" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your name"><span></span><em></em><button class="pen" aria-label="New random name">🎲</button><button class="x" aria-label="Remove rider">✕</button>';$('dList').appendChild(r);
+  const inp=r.querySelector('input');inp.onchange=()=>mpRename(inp.value);inp.onfocus=()=>inp.select();inp.onblur=()=>{setTimeout(()=>scrollTo(0,0),60);mpLobby();};inp.onkeydown=e=>{if(e.key==='Enter')inp.blur();};
+  r.querySelector('.pen').onclick=()=>mpRename(mpFunName());
+  r.querySelector('.x').onclick=()=>{const l=MP.links.find(x=>x.slot===s);if(l){mpPut(l,{k:'no',why:'out'});setTimeout(()=>mpCut(l),200);}};}
+addEventListener('keydown',e=>{if(MP.view!=='join')return;if(/^[0-9]$/.test(e.key))mpKey(e.key);else if(e.key==='Backspace')mpKey('del');});
+addEventListener('pagehide',()=>{for(const l of MP.links)mpPut(l,{k:'bye'});});
 
 // ================= ghost =================
 function ghostFrame(t){const f=ghostData.f,n=f.length/STRIDE;const x=clamp(t*HZ,0,n-1.001);const i=Math.floor(x),a=x-i,o=[];
@@ -3011,7 +3097,7 @@ setTimeout(async()=>{
    camera.layers.mask=sh2;for(const [o,v] of fc)o.frustumCulled=v;FAR.forEach((f,i)=>f.mesh.visible=vis[i]);renderFrame(0);}
   {const cs=$('cSegs');cs.innerHTML='';for(let z=0;z<NZ;z++){const a=ZSTART[z],b=z+1<NZ?ZSTART[z+1]:finishS,i=document.createElement('i');
     i.style.width=((Math.min(b,finishS)-a)/finishS*100)+'%';i.style.background=['#cfd8e3','#a39d92','#2f6b3a','#e0a63a','#4aa3a3','#8cc152'][z];cs.appendChild(i);}}state='menu';document.body.classList.remove('playing');
-  const b=$('startBtn');b.disabled=false;$('duelBtn').disabled=false;b.textContent='DROP IN';b.style.removeProperty('--lp');LOADP.gpu=Math.round(performance.now()-tg0);if(LOAD_S==null){LOAD_S=r1((performance.now()-HID_MS)/1000);if(HID_MS>0)LOADP.hidden=Math.round(HID_MS);}
+  const b=$('startBtn');b.disabled=false;$('makeBtn').disabled=$('joinBtn').disabled=false;b.textContent='DROP IN';b.style.removeProperty('--lp');LOADP.gpu=Math.round(performance.now()-tg0);if(LOAD_S==null){LOAD_S=r1((performance.now()-HID_MS)/1000);if(HID_MS>0)LOADP.hidden=Math.round(HID_MS);}
   if(best)$('bestMenu').textContent=`Best: ${fmt(best)} · your ghost is waiting 👻`;
   requestAnimationFrame(frame);
 },40);

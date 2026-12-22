@@ -4,7 +4,7 @@ Hooks: __P (player), __st/__setst (state), __sim(n) (n fixed 1/60 steps), __rf(d
 __RV() (finish paint reveal), __frz=1 (stop the rAF loop; drive it with __sim), __bot=1 (built-in line-following bot),
 __G/__H/__T/__W/__TY/__FE (groundAt, heightAt, sampleTrack, widthAt, trackY, features), __CR (crash list),
 __CR2() (roller crests), __acts() (right-thumb touches, e.g. set(99,{...}) to hold PUSH), __HG (air/trick status),
-__noR=1 (run the loop without drawing), __MP() / __RV2() (duel state / rival rider), __PEER (PeerJS options for a local server),
+__noR=1 (run the loop without drawing), __MP() (race-with-friends state), __PEER (PeerJS options for a local server),
 self.__FB=1 (force full brake), self.__MC=[s,d,h, s2,d2,h2] (menu camera: from track point to track point)."""
 import os,sys
 here=os.path.dirname(os.path.abspath(__file__))
@@ -13,7 +13,7 @@ def R(a,b):
     global s
     assert s.count(a)>=1,'hook anchor missing: '+a[:60];s=s.replace(a,b,1)
 s=s.replace("PEER_OPTS={}","PEER_OPTS=self.__PEER||{}").replace("register('sw.js')","register('sw.js?off')") if '--sw' not in sys.argv else s
-s=s.replace("const mpNow=()=>performance.now()","self.__MP=()=>MP;self.__RV2=()=>rival;const mpNow=()=>performance.now()")
+s=s.replace("const mpNow=()=>performance.now()","self.__MP=()=>MP;const mpNow=()=>performance.now()")
 R('let last=performance.now(),ft=16,qT=0;',"window.__P=P;window.__st=()=>state;window.__setst=(x)=>{state=x};window.__R=()=>renderer;window.__rf=renderFrame;window.__cam=camera;window.__scene=scene;window.__sim=(n)=>{for(let i=0;i<n;i++)update(1/60);};window.__LG=letGo;window.__CR=[];window.__G=groundAt;window.__FE=features;window.__H=heightAt;window.__T=sampleTrack;window.__W=widthAt;window.__FS=()=>finishS;window.__TY=trackY;window.__RV=()=>{PAINT.reveal=1};window.__ps=()=>perfSummary();let last=performance.now(),ft=16,qT=0;")
 R('function frame(now){requestAnimationFrame(frame);','function frame(now){if(window.__frz){requestAnimationFrame(frame);return;}requestAnimationFrame(frame);')
 R('function crash(reason','function crash(reason){window.__CR&&window.__CR.push([Math.round(P.s),reason]);return crash0(reason);}\nfunction crash0(reason')

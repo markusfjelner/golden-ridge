@@ -35,16 +35,19 @@ Read this file first in every new session. Keep it current: when a decision is m
 - **Flow corners** (full speed): the 210 m, 1660 m, 2360 m and 2735 m berms.
 - Changing grades shifts times. Ghosts follow track distance, so small edits keep the PB valid. For a real re-layout, bump `GKEY` to reset the ghost and best time.
 
-## Racing a friend (v98)
-- **Use:** two phones, usually in the same room on the same Wi-Fi. Each shows a 4-digit code; one player types the other's. Solo must always work offline; only racing a friend needs internet.
-- **Connection:** PeerJS's free public server introduces the phones, then they talk directly (WebRTC). If that proves flaky, the agreed fallback is a Cloudflare relay (the owner has no account yet). Only `mpSend`, `mpTell` and the `mpHost`/`mpJoin`/`mpLinked` functions would change.
-- **Clock:** both phones share one race clock (`MP.goAt`), so finish times are comparable. Each phone simulates only its own rider and predicts the friend's position to now.
+## Racing friends (v98 two riders, v99 lobby for four)
+- **Use:** two to four phones, usually in the same room on the same Wi-Fi. CREATE LOBBY shows a 4-digit code; the others tap JOIN LOBBY and type it. Only the creator ("host") has START RACE, and can remove riders. Solo must always work offline; only racing friends needs internet.
+- **Names:** everyone gets a random fun name and can edit it (an edited name is remembered on the phone). Names come from other phones: always clean them with `mpClean` and show them with `textContent`.
+- **Colours:** each lobby spot has one colour, the same on every phone; your own jersey is recoloured too (`mpTint`).
+- **Connection:** PeerJS's free public server introduces the phones, then they talk directly (WebRTC). It is a star: each guest is linked to the host's phone, which passes messages on. If the host leaves, the lobby ends, but riders on the track can finish. If PeerJS proves flaky, the agreed fallback is a Cloudflare relay (the owner has no account yet).
+- **Clock:** the host's clock is the race clock (`MP.goAt`, `MP.off`). Each phone simulates only its own rider and predicts the others to now (`mpGuess`).
+- **Late joiners** wait in the lobby and are in the next race. The start order across the gate is random.
 - **Bumps:** `mpStep` and `mpShove`. A shove becomes sideways speed that you steer out of yourself, and never crashes you directly. Whoever leans in moves less. In wheel contact the rider behind loses speed and the one ahead gets a small push. No bumps in the air, near a lip, on the bridge, after a respawn or in the first 1.5 s.
-- **Slipstream:** `DRAFT` = share of air drag removed right behind the other rider (0.6). Reach is 8 m + 0.4 s of speed. Cues are silent: wider view, calmer camera, tumbling leaves, blue speed arc. No streak lines.
-- **HUD:** gap in seconds in the ghost's pill, and a red glow at the bottom edge when the friend is right behind you.
-- Duels never count as a PB, because of the slipstream. The PB ghost is hidden.
-- Log field `duel`: seconds in the slipstream, speed gained, lead changes, bumps, delay (`rtt`).
-- **Next:** tune bumps and slipstream from playtests, then up to four riders.
+- **Slipstream:** `DRAFT` = share of air drag removed right behind another rider (0.6). Reach is 8 m + 0.4 s of speed; only the strongest wake counts. Cues are silent: wider view, calmer camera, tumbling leaves, blue speed arc. No streak lines.
+- **HUD:** place and gap in seconds to the rider ahead (or behind, if you lead) in the ghost's pill; a glow at the bottom edge in the colour of whoever is right behind you; names above riders 6–90 m ahead.
+- Races with friends never count as a PB, because of the slipstream. The PB ghost is hidden.
+- Log field `duel`: riders, place, seconds in the slipstream, speed gained, place changes, bumps, delay (`rtt`).
+- **Next:** tune bumps, slipstream and phone heat with four riders from playtests.
 
 ## Tried and rejected (don't propose these again)
 - LINE auto-steer ("awful").
@@ -89,8 +92,8 @@ cd tools && python3 err.py    # console errors (a 404 for the icons is fine)
 python3 reg3.py               # bot runs the whole track, landscape + portrait: expect 'finished', 0 crashes
 ```
 Other scripts:
-- `duel.py`: two simulated phones race the whole track, rematch and drop out. Needs a local PeerJS server (see its docstring).
-- `bump.py`: staged bumps and slipstream on two linked phones, with pictures.
+- `duel.py`: four simulated phones use the lobby, race the whole track, race again and drop out. Needs a local PeerJS server (see its docstring).
+- `bump.py`: staged gate, bumps and slipstream on four linked phones, with pictures.
 - `offline.py`: the game starts with the network cut, and still updates afterwards.
 - `sig.py`: airtimes and landing headings in a range.
 - `flt.py`: pumping vs coasting over rollers.
